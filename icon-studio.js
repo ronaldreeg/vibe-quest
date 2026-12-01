@@ -36,6 +36,7 @@
   const patterns = {
     spark: ['................','.......yy.......','.......yy.......','......yyyy......','......yyyy......','.....yyyyyy.....','..yyyyyyyyyyyy..','..yyyyyyyyyyyy..','.....yyyyyy.....','......yyyy......','......yyyy......','.......yy.......','.......yy.......','................','................','................'],
     mushroom: ['................','.....oooooo.....','...oooooooooo...','..oooccoooccoo..','.ooooccoooccooo.','.oooooooooooooo.','.oooccooooocooo.','.oooccooooocooo.','..oooooooooooo..','....cccccccc....','.....cccccc.....','.....ccddcc.....','.....cccccc.....','....cccccccc....','................','................'],
+    skull: ['................','................','....ooooooo.....','...occccccco....','..occccccccco...','..occccccccco...','..octtcccttco...','..octtcccttco...','..octtccdttco...','..occcccdccco...','....ocpcpco.....','....ocpppco.....','....ooooooo.....','................','................','................'],
     blank: Array(16).fill('................')
   };
   const state = { destination: 'badge', photoBackground: '#2f3035', size: 16, pixels: [], color: C.o, shape: 'square', rotation: 0, stampSize: '1x1', tool: 'pencil', history: [], image: null, pointer: false, lastPoint: null, cursorX: 7, cursorY: 7, keyboard: false, hover: null, uploadRequest: 0 };
