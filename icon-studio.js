@@ -69,13 +69,13 @@
       // A little space encounter: all pieces use the ordinary editable stamps.
       ['c', 'circle', 0, 1, 3, 6, 2],
       ['t', 'circle', 0, 2, 2, 4, 4],
-      ['p', 'circle', 0, 3, 3, 1, 1],
-      ['o', 'quarter', 90, 4, 4, 1, 1],
-      ['y', 'circle', 0, 4, 3, 1, 1],
       ['c', 'orbit-front', 0, 1, 3, 6, 2],
-      ['y', 'semicircle', 0, 5, 0, 2, 1],
-      ['p', 'circle', 0, 5, 1, 3, 1],
-      ['c', 'ufo-lights', 0, 5, 1, 3, 1],
+      // Every saucer layer shares the same 3-by-2 cell box; it stays centered
+      // and can still be erased or recolored one canvas cell at a time.
+      ['y', 'ufo-beam', 0, 5, 0, 3, 2],
+      ['c', 'ufo-dome', 0, 5, 0, 3, 2],
+      ['p', 'ufo-saucer', 0, 5, 0, 3, 2],
+      ['y', 'ufo-lights', 0, 5, 0, 3, 2],
       ['y', 'sparkle', 0, 0, 0, 1, 1],
       ['o', 'sparkle', 0, 3, 0, 1, 1],
       ['y', 'sparkle', 0, 7, 3, 1, 1],
@@ -201,7 +201,10 @@
     if (shape === 'circle') o.arc(.5, .5, .5, 0, Math.PI * 2);
     else if (shape === 'triangle') { o.moveTo(0, 0); o.lineTo(1, 1); o.lineTo(0, 1); o.closePath(); }
     else if (shape === 'orbit-front') { o.moveTo(0, .55); o.bezierCurveTo(.1, .9, .73, 1, 1, .52); o.bezierCurveTo(.93, .88, .3, 1.06, 0, .68); o.closePath(); }
-    else if (shape === 'ufo-lights') { for (const x of [.27, .5, .73]) { o.moveTo(x + .045, .5); o.arc(x, .5, .045, 0, Math.PI * 2); } }
+    else if (shape === 'ufo-beam') { o.moveTo(.44, .66); o.lineTo(.56, .66); o.lineTo(.65, .94); o.lineTo(.35, .94); o.closePath(); }
+    else if (shape === 'ufo-dome') { o.moveTo(.3, .47); o.bezierCurveTo(.3, .03, .7, .03, .7, .47); o.closePath(); }
+    else if (shape === 'ufo-saucer') { o.moveTo(.04, .48); o.quadraticCurveTo(.5, .32, .96, .48); o.quadraticCurveTo(.88, .7, .5, .7); o.quadraticCurveTo(.12, .7, .04, .48); o.closePath(); }
+    else if (shape === 'ufo-lights') { for (const x of [.25, .5, .75]) { o.moveTo(x + .035, .565); o.arc(x, .565, .035, 0, Math.PI * 2); } }
     else if (shape === 'semicircle') { o.moveTo(0, 1); o.arc(.5, 1, .5, Math.PI, 0); o.closePath(); }
     else if (shape === 'sparkle') { o.moveTo(.5, .1); o.quadraticCurveTo(.46, .46, .1, .5); o.quadraticCurveTo(.46, .54, .5, .9); o.quadraticCurveTo(.54, .54, .9, .5); o.quadraticCurveTo(.54, .46, .5, .1); o.closePath(); }
     else if (shape === 'slash') { o.moveTo(0, 0); o.lineTo(.28, 0); o.lineTo(1, .72); o.lineTo(1, 1); o.lineTo(.72, 1); o.lineTo(0, .28); o.closePath(); }
