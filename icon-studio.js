@@ -66,11 +66,21 @@
       ['y', 'circle', 0, 3, 2, 2, 2]
     ],
     planet: [
+      // A little space encounter: all pieces use the ordinary editable stamps.
       ['c', 'circle', 0, 1, 3, 6, 2],
       ['t', 'circle', 0, 2, 2, 4, 4],
-      ['p', 'circle', 0, 4, 3, 1, 1],
-      ['y', 'square', 0, 1, 1, 1, 1],
-      ['y', 'square', 0, 6, 6, 1, 1]
+      ['p', 'circle', 0, 3, 3, 1, 1],
+      ['o', 'quarter', 90, 4, 4, 1, 1],
+      ['y', 'circle', 0, 4, 3, 1, 1],
+      ['c', 'orbit-front', 0, 1, 3, 6, 2],
+      ['y', 'semicircle', 0, 5, 0, 2, 1],
+      ['p', 'circle', 0, 5, 1, 3, 1],
+      ['c', 'ufo-lights', 0, 5, 1, 3, 1],
+      ['y', 'sparkle', 0, 0, 0, 1, 1],
+      ['o', 'sparkle', 0, 3, 0, 1, 1],
+      ['y', 'sparkle', 0, 7, 3, 1, 1],
+      ['p', 'sparkle', 0, 7, 6, 1, 1],
+      ['y', 'sparkle', 0, 0, 7, 1, 1]
     ],
     vibe: [
       // A single scalable word, split into editable cells by the normal stamp
@@ -190,6 +200,8 @@
     o.beginPath();
     if (shape === 'circle') o.arc(.5, .5, .5, 0, Math.PI * 2);
     else if (shape === 'triangle') { o.moveTo(0, 0); o.lineTo(1, 1); o.lineTo(0, 1); o.closePath(); }
+    else if (shape === 'orbit-front') { o.moveTo(0, .55); o.bezierCurveTo(.1, .9, .73, 1, 1, .52); o.bezierCurveTo(.93, .88, .3, 1.06, 0, .68); o.closePath(); }
+    else if (shape === 'ufo-lights') { for (const x of [.27, .5, .73]) { o.moveTo(x + .045, .5); o.arc(x, .5, .045, 0, Math.PI * 2); } }
     else if (shape === 'semicircle') { o.moveTo(0, 1); o.arc(.5, 1, .5, Math.PI, 0); o.closePath(); }
     else if (shape === 'sparkle') { o.moveTo(.5, .1); o.quadraticCurveTo(.46, .46, .1, .5); o.quadraticCurveTo(.46, .54, .5, .9); o.quadraticCurveTo(.54, .54, .9, .5); o.quadraticCurveTo(.54, .46, .5, .1); o.closePath(); }
     else if (shape === 'slash') { o.moveTo(0, 0); o.lineTo(.28, 0); o.lineTo(1, .72); o.lineTo(1, 1); o.lineTo(.72, 1); o.lineTo(0, .28); o.closePath(); }

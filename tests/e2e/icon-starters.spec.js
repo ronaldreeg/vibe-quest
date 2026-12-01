@@ -51,14 +51,14 @@ test('planet and cactus remain transparent and editable at every canvas size', a
     await page.locator(`[data-icon-size="${size}"]`).click();
     await page.locator('[data-icon-template="planet"]').click();
     expect(await pixel(page, 16, 16)).toEqual([0, 0, 0, 0]);
-    expect(await pixel(page, 259, 259)).toEqual([15, 143, 177, 255]);
+    expect(await pixel(page, 259, 259)).toEqual([250, 98, 46, 255]);
     expect(await pixel(page, 99, 259)).toEqual([243, 233, 196, 255]);
     await page.locator('[data-icon-template="cactus"]').click();
     expect(await pixel(page, 16, 16)).toEqual([0, 0, 0, 0]);
     expect(await pixel(page, 227, 195)).toEqual([157, 169, 98, 255]);
     expect(await pixel(page, 227, 419)).toEqual([244, 80, 119, 255]);
     await page.locator('[data-icon-action="undo"]').click();
-    expect(await pixel(page, 259, 259)).toEqual([15, 143, 177, 255]);
+    expect(await pixel(page, 259, 259)).toEqual([250, 98, 46, 255]);
   }
   await page.locator('[data-icon-template="cactus"]').click();
   await page.locator('[data-icon-tool="eraser"]').click();
