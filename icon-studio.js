@@ -22,6 +22,9 @@
   const cropY = document.querySelector('#iconCropY');
   const cropZoom = document.querySelector('#iconCropZoom');
   const pixelate = document.querySelector('#iconPixelate');
+  const pixelSize = document.querySelector('#iconPixelSize');
+  const pixelSizeControl = document.querySelector('#iconPixelSizeControl');
+  const pixelSizeValue = document.querySelector('#iconPixelSizeValue');
   const custom = document.querySelector('#iconCustomColor');
   const brushSize = document.querySelector('#iconBrushSize');
   const brushSizeValue = document.querySelector('#iconBrushSizeValue');
@@ -119,13 +122,17 @@
   }
   function snapshot() {
     state.history.push({ size: state.size, pixels: state.pixels.map(p => p && { ...p }), image: state.image,
-      cropX: cropX.value, cropY: cropY.value, cropZoom: cropZoom.value, pixelate: pixelate.checked });
+      cropX: cropX.value, cropY: cropY.value, cropZoom: cropZoom.value, pixelate: pixelate.checked, pixelSize: pixelSize.value });
     if (state.history.length > 50) state.history.shift();
   }
   function updateControls() {
     panel.querySelectorAll('[data-icon-destination]').forEach(b => { const active = b.dataset.iconDestination === state.destination; b.classList.toggle('is-active', active); b.setAttribute('aria-pressed', String(active)); });
     panel.querySelectorAll('[data-icon-background]').forEach(b => { const active = b.dataset.iconBackground === state.photoBackground; b.classList.toggle('is-active', active); b.setAttribute('aria-pressed', String(active)); });
     const isPhoto = state.destination === 'photo';
+    pixelSizeControl.hidden = !pixelate.checked;
+    const pixelDescription = Number(pixelSize.value) <= 16 ? 'Fine' : Number(pixelSize.value) >= 48 ? 'Chunky' : 'Medium';
+    pixelSizeValue.textContent = pixelDescription;
+    pixelSize.setAttribute('aria-valuetext', `${pixelDescription} pixels, ${Math.round(512 / Number(pixelSize.value))} blocks across`);
     backgroundOptions.hidden = !isPhoto;
     outputHint.textContent = isPhoto ? 'Your square drawing sits centered on a wide photo. Uploaded images use a wide crop.' : 'Your badge stays separate from your quest photo.';
     previewLabel.textContent = isPhoto ? 'Quest photo preview' : 'Quest badge preview';
@@ -152,7 +159,7 @@
     snapshot(); state.uploadRequest++;
     state.image = null; upload.value = ''; uploadControls.hidden = true;
     state.pixels = pixelsFromTemplate(name, state.size);
-    say(name === 'blank' ? 'Blank canvas ready.' : `${name[0].toUpperCase() + name.slice(1)} starter ready to customize.`);
+    say(name === 'blank' ? 'Blank canvas ready.' : `${name[0].toUpperCase() + name.slice(1)} design ready to customize.`);
     render();
   }
   function resize(size) {
@@ -210,47 +217,11 @@
     flare(9, 10, 2); flare(13, 13, 2);
     o.fill(); o.restore();
   }
-  // The VIBE starter follows the sixteen-cell artwork: tall tiled strokes,
-  // curved cutouts, and four-point flares. It remains one editable grid stamp.
+  // The VIBE design follows the supplied 32-cell artwork. The path stays a
+  // normal, cell-clipped shape so it remains editable at every grid size.
+  const vibeWordPath = new Path2D("M11.876,2.077L12.204,2.951L12.714,3.388L12.75,3.534L12.969,3.57L13.188,3.789L13.77,3.825L13.406,3.898L13.406,4.007L13.188,4.007L12.969,4.226L12.75,4.262L12.714,4.408L12.313,4.699L12.313,4.845L12.058,5.137L12.058,5.392L11.949,5.392L11.949,12.678L12.459,12.969L12.495,13.115L13.88,13.807L14.572,13.843L14.572,13.989L16.976,13.989L16.976,15.92L15.956,15.92L15.956,20.947L15.847,20.947L15.774,21.129L15.519,21.166L15.337,21.384L14.681,21.603L14.026,21.821L14.062,13.916L11.002,13.916L11.002,10.528L10.893,10.455L10.893,10.783L10.565,11.73L10.018,12.459L10.018,3.971L10.2,3.971L10.2,3.825L10.71,3.789L10.82,3.643L11.002,3.643L11.439,3.133L11.585,3.097L11.621,2.842L11.84,2.659ZM19.891,2.077L20.219,2.951L20.729,3.388L20.765,3.534L20.984,3.57L21.202,3.789L21.785,3.825L21.421,3.898L21.421,4.007L21.202,4.007L20.984,4.226L20.765,4.262L20.729,4.408L20.328,4.699L20.328,4.845L20.073,5.137L20.073,5.392L19.964,5.392L19.964,13.552L20.401,13.588L20.765,13.807L21.53,13.843L21.53,13.989L25.974,13.989L25.974,17.996L26.084,17.996L26.084,17.668L26.23,17.559L26.339,18.069L26.776,19.053L26.995,19.235L26.995,19.417L27.177,19.49L27.213,19.672L27.432,19.818L27.432,20.0L27.614,20.036L27.978,20.546L28.16,20.546L28.488,20.801L28.525,20.984L28.78,20.984L28.852,21.129L29.107,21.166L29.8,21.566L31.548,21.931L26.047,21.931L26.047,18.434L25.902,18.434L25.865,17.851L25.719,17.851L25.537,18.689L25.209,19.162L25.173,19.417L24.991,19.49L24.918,19.818L24.663,19.927L24.59,20.182L23.862,20.801L22.295,21.494L22.04,21.494L22.04,20.874L22.04,14.353L21.166,14.098L21.02,13.916L17.013,13.916L17.013,9.836L17.523,11.293L17.851,11.658L17.851,11.803L18.033,11.84L18.033,5.902L16.138,5.902L15.956,5.902L15.956,11.913L15.774,12.24L15.082,12.86L14.827,12.896L14.754,13.115L14.499,13.151L14.463,13.297L14.026,13.479L14.026,3.971L18.215,3.971L18.215,3.825L18.725,3.789L18.834,3.643L19.016,3.643L19.454,3.133L19.599,3.097L19.636,2.842L19.854,2.659ZM29.909,2.077L30.237,2.951L30.747,3.388L30.783,3.534L31.002,3.57L31.22,3.789L31.803,3.898L31.22,4.007L30.346,4.699L30.346,4.845L30.091,5.137L30.091,5.392L29.982,5.392L29.982,6.339L29.8,6.849L29.654,6.922L29.435,7.359L28.78,7.723L28.342,7.905L25.974,7.905L25.865,9.581L25.428,10.929L25.209,11.148L25.173,11.403L24.991,11.475L24.918,11.803L24.663,11.913L24.59,12.168L23.862,12.787L23.424,12.969L22.659,13.37L22.04,13.479L22.04,5.282L22.222,4.954L22.514,4.444L23.024,4.226L23.206,4.007L28.233,3.971L28.233,3.825L28.743,3.789L29.617,3.097L29.654,2.842L29.872,2.659ZM2.004,2.441L2.186,2.951L2.696,3.388L2.732,3.534L2.951,3.57L3.169,3.789L3.752,3.825L3.752,3.971L3.934,3.971L3.934,9.982L3.934,17.923L3.752,18.251L3.169,18.725L2.951,18.944L2.805,18.944L2.732,19.126L2.477,19.162L2.441,19.308L2.004,19.49L2.004,11.913ZM6.011,3.971L7.942,3.971L7.942,13.807L7.432,13.843L7.432,13.989L10.965,13.989L10.965,17.049L11.075,17.049L11.184,16.43L11.621,15.701L11.949,15.301L11.949,25.938L11.403,25.938L11.403,26.047L11.184,26.047L10.747,26.302L10.71,26.448L10.31,26.74L10.018,27.432L10.018,21.202L10.018,15.228L9.872,15.228L9.69,14.936L9.508,14.936L9.399,14.718L9.18,14.681L9.144,14.536L8.197,14.098L7.942,14.098L7.942,19.563L9.508,19.927L5.064,19.927L4.991,15.847L5.501,17.304L5.829,17.668L5.829,17.814L6.011,17.851ZM26.047,8.962L26.23,9.8L26.594,10.71L26.995,11.22L26.995,11.403L27.104,11.403L27.213,11.658L27.432,11.803L27.432,11.985L27.614,12.022L27.905,12.35L27.978,12.532L28.415,12.714L28.525,12.969L28.78,12.969L28.852,13.115L29.107,13.151L29.362,13.37L30.674,13.807L31.548,13.916L26.339,13.916L26.047,13.916ZM19.854,14.353L19.964,14.353L19.964,21.239L19.964,21.566L21.53,21.931L17.013,21.931L17.013,21.749L17.013,17.996L17.158,18.106L17.195,18.543L17.632,19.49L17.851,19.672L17.887,19.854L18.033,19.854L18.033,19.526L18.033,15.811L18.579,15.155L19.016,14.973L19.162,14.718L19.417,14.681L19.454,14.536ZM0.801,20.0L4.954,20.0L4.954,24.007L5.064,24.007L5.173,23.279L5.392,22.987L5.61,22.295L5.756,22.259L5.865,22.004L6.011,22.004L6.12,21.603L6.812,20.984L6.995,20.984L7.14,20.729L7.942,20.364L7.942,23.789L7.942,24.372L7.76,24.882L7.614,24.954L7.395,25.392L6.703,25.829L6.302,25.938L3.388,25.938L3.388,26.047L3.169,26.047L2.951,26.266L2.732,26.302L2.113,27.067L2.004,27.432L2.004,20.364ZM12.823,22.004L16.976,22.004L16.976,22.878L16.976,26.448L16.903,25.938L15.993,25.938L15.41,25.938L15.41,26.047L15.191,26.047L14.754,26.302L14.718,26.448L14.317,26.74L14.026,27.432L14.026,25.829L14.026,22.368ZM21.858,22.004L25.974,22.004L25.974,22.769L25.974,27.432L25.902,27.322L25.865,26.74L25.647,26.302L25.61,25.938L22.441,25.938L22.04,25.938L22.04,23.06L21.858,23.06L22.04,22.987L22.04,22.04ZM19.854,22.368L19.964,22.368L19.964,25.464L19.964,25.938L17.195,25.938L17.086,25.938L17.086,25.683L17.268,25.064L17.413,24.991L17.632,24.299L17.778,24.262L17.887,24.007L18.033,24.007L18.069,23.789L18.579,23.169L19.016,22.987L19.162,22.732L19.417,22.696L19.454,22.55ZM27.869,24.007L29.982,24.007L29.982,24.481L30.091,24.481L30.237,24.991L30.82,25.574L31.22,25.829L31.803,25.938L31.439,25.938L31.439,26.047L31.22,26.047L31.002,26.266L30.783,26.302L30.747,26.448L30.346,26.74L30.346,26.885L30.091,27.177L30.091,27.432L29.982,27.432L29.909,27.687L29.872,27.177L29.18,26.302L28.925,26.266L28.743,26.047L28.488,26.047L28.488,25.938L27.541,25.938L26.412,25.938L26.412,25.829L26.776,25.137L27.031,24.991L27.213,24.554Z");
   function drawVibeWord(o) {
-    o.save(); o.scale(1 / 16, 1 / 16); o.beginPath();
-    const bar = (x, y, w, h) => o.rect(x, y, w, h);
-    const flare = (x, y) => {
-      o.moveTo(x, y - 1);
-      o.bezierCurveTo(x, y - .45, x + .45, y, x + 1, y);
-      o.bezierCurveTo(x + .45, y, x, y + .45, x, y + 1);
-      o.bezierCurveTo(x, y + .45, x - .45, y, x - 1, y);
-      o.bezierCurveTo(x - .45, y, x, y - .45, x, y - 1);
-      o.closePath();
-    };
-    // V is deliberately a squared, rounded U in the original artwork.
-    bar(1, 2, 1, 11); bar(1, 10, 2, 3); bar(3, 3, 1, 9);
-    o.moveTo(3, 3); o.bezierCurveTo(3, 2.45, 3.45, 2, 4, 2);
-    o.lineTo(4, 3); o.closePath();
-    o.moveTo(3, 12); o.lineTo(4, 12);
-    o.bezierCurveTo(4, 12.55, 3.55, 13, 3, 13); o.closePath();
-    flare(1, 2); flare(1, 13);
-    // I and B share the reference's long vertical proportions.
-    bar(5, 2, 1, 11); flare(6, 2); flare(5, 13);
-    bar(7, 2, 1, 11); bar(7, 2, 3, 1); bar(9, 3, 1, 3);
-    bar(7, 6, 2, 2); bar(9, 7, 1, 6); bar(7, 12, 3, 1);
-    o.moveTo(9, 6); o.bezierCurveTo(9.55, 6, 10, 6.45, 10, 7);
-    o.lineTo(9, 7); o.closePath();
-    flare(10, 2); flare(7, 13);
-    // E uses paired concave sweeps, meeting in points at the top of each bowl.
-    bar(11, 3, 3, 1); bar(11, 7, 3, 1); bar(11, 11, 2, 2); bar(11, 12, 4, 1);
-    o.moveTo(11, 3); o.bezierCurveTo(11, 2.45, 11.45, 2, 12, 2);
-    o.lineTo(15, 2); o.lineTo(15, 3);
-    o.bezierCurveTo(15, 3.55, 14.55, 4, 14, 4); o.lineTo(11, 4); o.closePath();
-    for (const y of [4, 8]) {
-      o.moveTo(11, y); o.lineTo(13, y);
-      o.bezierCurveTo(13, y + 1.5, 12.3, y + 2.55, 11, y + 2.8);
-      o.closePath();
-      o.moveTo(13, y); o.bezierCurveTo(13, y + 1.65, 14.25, y + 3, 16, y + 3);
-      o.lineTo(13, y + 3); o.closePath();
-    }
-    flare(15, 2); flare(15, 13);
-    o.fill(); o.restore();
+    o.save(); o.scale(1 / 32, 1 / 32); o.fill(vibeWordPath); o.restore();
   }
   const maskTints = new WeakMap();
   function drawPiece(o, p, x, y, cell) {
@@ -283,14 +254,16 @@
       width, height
     };
   }
+  // Pixelation is independent of the drawing grid and shared by both output formats.
+  function pixelColumns() { return Math.max(1, Math.round(512 / Number(pixelSize.value))); }
   function compose(withSeams = true) {
     const out = document.createElement('canvas'); out.width = 512; out.height = 512;
     const o = out.getContext('2d');
     if (state.image) {
       const image = state.image, { x, y, width, height } = imageCrop(1);
       if (pixelate.checked) {
-        const small = document.createElement('canvas'); small.width = small.height = state.size;
-        small.getContext('2d').drawImage(image, x, y, width, height, 0, 0, state.size, state.size);
+        const small = document.createElement('canvas'); small.width = small.height = pixelColumns();
+        small.getContext('2d').drawImage(image, x, y, width, height, 0, 0, small.width, small.height);
         o.imageSmoothingEnabled = false; o.drawImage(small, 0, 0, 512, 512);
       } else o.drawImage(image, x, y, width, height, 0, 0, 512, 512);
     } else {
@@ -322,9 +295,15 @@
     if (state.image) {
       const image = state.image, { x, y, width, height } = imageCrop(16 / 9);
       if (pixelate.checked) {
-        const small = document.createElement('canvas'); small.width = state.size; small.height = Math.max(1, Math.round(state.size * 9 / 16));
-        small.getContext('2d').drawImage(image, x, y, width, height, 0, 0, small.width, small.height);
-        o.imageSmoothingEnabled = false; o.drawImage(small, 0, 0, 1200, 675);
+        const small = document.createElement('canvas'); small.width = pixelColumns();
+        const visibleRows = small.width * 9 / 16, wholeRows = Math.floor(visibleRows);
+        small.height = Math.ceil(visibleRows);
+        const sample = small.getContext('2d');
+        // A 16:9 canvas can end partway through a square block. Sample its
+        // final partial row separately, then clip that row at the canvas edge.
+        if (wholeRows) sample.drawImage(image, x, y, width, height * wholeRows / visibleRows, 0, 0, small.width, wholeRows);
+        if (visibleRows > wholeRows) sample.drawImage(image, x, y + height * wholeRows / visibleRows, width, height * (visibleRows - wholeRows) / visibleRows, 0, wholeRows, small.width, 1);
+        o.imageSmoothingEnabled = false; o.drawImage(small, 0, 0, 1200, small.height * 1200 / small.width);
       } else o.drawImage(image, x, y, width, height, 0, 0, 1200, 675);
     } else {
       o.imageSmoothingEnabled = false;
@@ -361,7 +340,7 @@
   }
   function render() {
     const art = compose(); const output = state.destination === 'photo' ? composeOutput('photo', art) : art;
-    ctx.clearRect(0, 0, 512, 512);
+    ctx.clearRect(0, 0, 512, 512); ctx.imageSmoothingEnabled = !(state.image && pixelate.checked);
     if (state.image && state.destination === 'photo') ctx.drawImage(output, 0, 112, 512, 288);
     else ctx.drawImage(art, 0, 0);
     if (!state.image) {
@@ -416,7 +395,7 @@
     return null;
   }
   function edit(x, y, px = Math.floor((x + .5) * 512 / state.size), py = Math.floor((y + .5) * 512 / state.size)) {
-    if (state.image) { say('Choose a starter or Blank to draw. Your uploaded image will be replaced.'); return; }
+    if (state.image) { say('Choose a design or Blank to draw. Your uploaded image will be replaced.'); return; }
     const size = state.size, i = y * size + x;
     if (state.tool === 'fill') {
       const artwork = compose(false);
@@ -484,7 +463,7 @@
   });
   function undo() {
     const previous = state.history.pop();
-    if (previous) { state.uploadRequest++; state.size = previous.size; state.pixels = previous.pixels; state.image = previous.image; cropX.value = previous.cropX; cropY.value = previous.cropY; cropZoom.value = previous.cropZoom; pixelate.checked = previous.pixelate; uploadControls.hidden = !state.image; if (!state.image) upload.value = ''; state.cursorX = Math.min(state.cursorX, state.size - 1); state.cursorY = Math.min(state.cursorY, state.size - 1); render(); say('Last change undone.'); }
+    if (previous) { state.uploadRequest++; state.size = previous.size; state.pixels = previous.pixels; state.image = previous.image; cropX.value = previous.cropX; cropY.value = previous.cropY; cropZoom.value = previous.cropZoom; pixelate.checked = previous.pixelate; pixelSize.value = previous.pixelSize; uploadControls.hidden = !state.image; if (!state.image) upload.value = ''; state.cursorX = Math.min(state.cursorX, state.size - 1); state.cursorY = Math.min(state.cursorY, state.size - 1); render(); say('Last change undone.'); }
     else say('Nothing to undo yet.');
     updateControls();
   }
@@ -521,14 +500,17 @@
     const file = upload.files?.[0]; if (!file) return;
     if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) { say('Choose a PNG, JPG, or WebP image under 5 MB.'); upload.value = ''; return; }
     const request = ++state.uploadRequest, url = URL.createObjectURL(file), image = new Image();
-    image.onload = () => { URL.revokeObjectURL(url); if (request !== state.uploadRequest) return; snapshot(); state.image = image; uploadControls.hidden = false; cropX.value = cropY.value = 50; cropZoom.value = 100; pixelate.checked = false; say('Image loaded. Zoom and move the crop, or add a pixel effect.'); render(); };
+    image.onload = () => { URL.revokeObjectURL(url); if (request !== state.uploadRequest) return; snapshot(); state.image = image; uploadControls.hidden = false; cropX.value = cropY.value = 50; cropZoom.value = 100; pixelate.checked = false; pixelSize.value = 32; updateControls(); say('Image loaded. Zoom and move the crop, or add a pixel effect.'); render(); };
     image.onerror = () => { URL.revokeObjectURL(url); if (request !== state.uploadRequest) return; upload.value = ''; say('Could not open that image. Please try another.'); };
     image.src = url;
   });
   [cropX, cropY, cropZoom, pixelate].forEach(el => {
-    el.addEventListener('input', render);
-    el.addEventListener('change', render);
+    const update = () => { if (el === pixelate) updateControls(); render(); };
+    el.addEventListener('input', update);
+    el.addEventListener('change', update);
   });
+  pixelSize.addEventListener('input', () => { updateControls(); render(); });
+  pixelSize.addEventListener('change', () => { updateControls(); render(); });
   state.pixels = pixelsFromTemplate('spark', state.size);
   window.vvIconStudio = { render, getBadgeBlob, getOutputBlob, open(destination) {
     if (destination === 'photo' || destination === 'badge') state.destination = destination;

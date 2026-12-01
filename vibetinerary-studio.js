@@ -50,9 +50,9 @@
       intro: "Bundle a few good finds into one shareable route. Build a clear stop list or turn the day into a stylized, non-geographic treasure map."
     },
     icon: {
-      eyebrow: "Vibe Icon Studio",
-      title: "Make your mark.",
-      intro: "Draw, customize, or upload a little badge for your quest. It lives alongside your listing photo."
+      eyebrow: "A little pixel mischief",
+      title: "Gemcrafters.",
+      intro: "Cook up a tiny treasure for your quest. Stamp shapes, play with pixels, or upload an image—then turn it into a badge or a photo."
     },
     "vibe-code": {
       eyebrow: "Vibe Code Generator",

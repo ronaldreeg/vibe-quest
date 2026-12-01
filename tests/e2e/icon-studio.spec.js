@@ -312,23 +312,23 @@ test('Vibe matches the orange tiled reference and stays editable on every grid',
   await page.locator('[data-icon-template="vibe"]').click();
   for (const size of [16, 8, 32, 16]) {
     await page.locator(`[data-icon-size="${size}"]`).click();
-    // Four tall orange strokes, the squared V foot, and E's paired sweeps.
-    for (const [x, y] of [[49, 119], [177, 119], [241, 119], [369, 119], [81, 337], [401, 177], [401, 305]]) {
+    // Check the reference's tall V strokes and the filled bowls on the right.
+    for (const [x, y] of [[40, 120], [120, 200], [360, 200], [420, 200]]) {
       expect(await badgePixel(page, x, y)).toEqual([250, 98, 46, 255]);
     }
-    // The V opening, B counters, E cutout and outside remain transparent.
-    for (const [x, y] of [[81, 145], [273, 145], [273, 337], [465, 145], [5, 5]]) {
+    // Open letter counters and the canvas outside the word stay transparent.
+    for (const [x, y] of [[84, 200], [200, 100], [260, 120], [500, 400], [5, 5]]) {
       expect((await badgePixel(page, x, y))[3]).toBe(0);
     }
   }
   const canvas = page.locator('#iconCanvas');
   const box = await canvas.boundingBox();
   await page.locator('[data-icon-tool="eraser"]').click();
-  await canvas.click({ position: { x: box.width * 241 / 512, y: box.height * 119 / 512 } });
-  expect((await badgePixel(page, 241, 119))[3]).toBe(0);
-  expect((await badgePixel(page, 369, 119))[3]).toBe(255);
+  await canvas.click({ position: { x: box.width * 40 / 512, y: box.height * 120 / 512 } });
+  expect((await badgePixel(page, 40, 120))[3]).toBe(0);
+  expect((await badgePixel(page, 120, 200))[3]).toBe(255);
   await page.locator('[data-icon-action="undo"]').click();
-  expect((await badgePixel(page, 241, 119))[3]).toBe(255);
+  expect((await badgePixel(page, 40, 120))[3]).toBe(255);
 });
 
 test('shows a shape placement outline without changing the artwork or exported badge', async ({ page }) => {

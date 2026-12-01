@@ -522,8 +522,8 @@
               <small>A scannable signal</small>
             </button>
             <button class="workshop-mode-button" type="button" data-workshop-mode="icon" aria-pressed="false">
-              <span>Icon studio</span>
-              <small>Your quest badge</small>
+              <span>Gemcrafters</span>
+              <small>Badges &amp; quest photos</small>
             </button>
           </div>
 
@@ -871,8 +871,8 @@
           <div data-workshop-panel="icon" hidden>
             <div class="flyer-studio icon-studio">
               <div class="flyer-controls icon-controls">
-                <div class="flyer-controls-heading"><span class="mini-label">Make your mark</span><strong id="iconGridSizeLabel">16 × 16 pixels</strong></div>
-                <p>Make something for your quest. Pick a starter, draw with shapes, or upload an image.</p>
+                <div class="flyer-controls-heading"><span class="mini-label">The pixel forge</span><strong id="iconGridSizeLabel">16 × 16 pixels</strong></div>
+                <p>A little spark, a strange shape, a masterpiece in pixels. Make it yours.</p>
                 <fieldset class="flyer-option-group icon-output-options"><legend>What are you making?</legend>
                   <div class="icon-choice-row" role="group" aria-label="Where to use your artwork">
                     <button class="secondary-button is-active" type="button" data-icon-destination="badge" aria-pressed="true">Badge <small>Square · sits alongside photo</small></button>
@@ -890,8 +890,8 @@
                     </div>
                   </div>
                 </fieldset>
-                <fieldset class="flyer-option-group icon-starters"><legend>Start with a design</legend>
-                  <div class="icon-template-options" role="group" aria-label="Icon starter shapes">
+                <fieldset class="flyer-option-group icon-starters"><legend>Designs to remix</legend>
+                  <div class="icon-template-options" role="group" aria-label="Designs to remix">
                     <button class="secondary-button" type="button" data-icon-template="spark">✦ Spark</button>
                     <button class="secondary-button" type="button" data-icon-template="mushroom">Mushroom</button>
                     <button class="secondary-button" type="button" data-icon-template="tent">Tent</button>
@@ -962,13 +962,18 @@
                     <label class="field"><span>Move crop horizontally</span><input id="iconCropX" type="range" min="0" max="100" value="50" /></label>
                     <label class="field"><span>Move crop vertically</span><input id="iconCropY" type="range" min="0" max="100" value="50" /></label>
                     <label class="icon-check"><input id="iconPixelate" type="checkbox" /> Pixelate image</label>
+                    <div class="icon-brush-size" id="iconPixelSizeControl" hidden>
+                      <div class="icon-brush-size-heading"><label class="icon-brush-label" for="iconPixelSize">Pixel size</label><output id="iconPixelSizeValue" for="iconPixelSize">Medium</output></div>
+                      <input id="iconPixelSize" type="range" min="4" max="64" step="1" value="32" aria-valuetext="Medium pixels" />
+                      <div class="icon-brush-size-ends" aria-hidden="true"><span>Fine</span><span>Chunky</span></div>
+                    </div>
                   </div>
                 </div>
                 <div class="flyer-actions icon-actions">
                   <button class="secondary-button" type="button" data-icon-action="download">Download PNG</button>
                   <button class="primary-button" type="button" data-icon-action="use">Use on a quest</button>
                 </div>
-                <p class="flyer-status" id="iconStatus" role="status" aria-live="polite">Choose a design to get started.</p>
+                <p class="flyer-status" id="iconStatus" role="status" aria-live="polite">Your canvas is ready. Let the pixels wander.</p>
               </div>
               <section class="flyer-preview-panel icon-preview-panel" aria-labelledby="iconPreviewTitle">
                 <div class="flyer-preview-heading"><span class="mini-label" id="iconPreviewTitle">Your canvas</span><span>Draw a little magic</span></div>
@@ -1267,8 +1272,8 @@
     <script src="./app-v8.js?v=20261123-address-match-v2"></script>
   <script src="./vendor/qrcode.min.js?v=1.5.4"></script>
   <script src="./flyer-studio.js?v=20261013-deep-accents-v1"></script>
-  <script src="./vibetinerary-studio.js?v=20261121-icon-studio-v1"></script>
+  <script src="./vibetinerary-studio.js?v=20261130-gemcrafters-v1"></script>
   <script src="./vibe-code-studio.js?v=20261124-quest-gem-seamless-v3"></script>
-  <script src="./icon-studio.js?v=20261123-photo-crop-v19"></script>
+  <script src="./icon-studio.js?v=20261130-gemcrafters-v20"></script>
 </body>
 </html>
