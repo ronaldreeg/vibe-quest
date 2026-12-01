@@ -58,7 +58,7 @@ test('badge and main-photo outputs have the intended proportions and backgrounds
   await page.locator('.nav-tabs-left [data-view="host"]').click();
   await page.locator('[data-action="open-photo-studio"]').click();
   await expect(page.locator('[data-icon-destination="photo"]')).toHaveAttribute("aria-pressed", "true");
-  await page.locator('[data-icon-template="heart"]').click();
+  await page.locator('[data-icon-template="mushroom"]').click();
   await page.locator('[data-icon-destination="badge"]').click();
   const badge = await outputPixels(page);
   expect([badge.width, badge.height]).toEqual([512, 512]);
@@ -81,7 +81,7 @@ test('photo survives validation and posts alongside an independent badge', async
   await page.locator('#questBadgeFile').setInputFiles(await makePng(page));
   const badgeSrc = await page.locator('#questBadgePreview img').getAttribute('src');
   await openStudioFromQuest(page);
-  await page.locator('[data-icon-template="heart"]').click();
+  await page.locator('[data-icon-template="mushroom"]').click();
   await page.locator('[data-icon-destination="photo"]').click();
   await page.locator('[data-icon-action="use"]').click();
   await expect(page.locator('#hostView')).toBeVisible();
@@ -107,7 +107,7 @@ test('photo survives validation and posts alongside an independent badge', async
 test('manual photo replaces the studio photo and clear removes the new selection', async ({ page }) => {
   await page.locator('.nav-tabs-left [data-view="host"]').click();
   await openStudioFromQuest(page);
-  await page.locator('[data-icon-template="heart"]').click();
+  await page.locator('[data-icon-template="mushroom"]').click();
   await page.locator('[data-icon-destination="photo"]').click();
   await page.locator('[data-icon-action="use"]').click();
   await expect(page.locator('#questPhotoSelection')).toBeVisible();

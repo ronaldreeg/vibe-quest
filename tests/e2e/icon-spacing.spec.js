@@ -41,7 +41,7 @@ test('grid spacing is transparent in exports and changes with grid size', async 
 });
 
 test('seams apply to older pixel starters but never to uploaded images', async ({ page }) => {
-  await page.locator('[data-icon-template="heart"]').click();
+  await page.locator('[data-icon-template="mushroom"]').click();
   const [seam, interior] = await pixels(page, [[160, 170], [170, 170]]);
   expect(seam[3]).toBeLessThan(interior[3]);
   expect(interior[3]).toBe(255);

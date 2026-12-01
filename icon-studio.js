@@ -36,8 +36,6 @@
   const patterns = {
     spark: ['................','.......yy.......','.......yy.......','......yyyy......','......yyyy......','.....yyyyyy.....','..yyyyyyyyyyyy..','..yyyyyyyyyyyy..','.....yyyyyy.....','......yyyy......','......yyyy......','.......yy.......','.......yy.......','................','................','................'],
     mushroom: ['................','.....oooooo.....','...oooooooooo...','..oooccoooccoo..','.ooooccoooccooo.','.oooooooooooooo.','.oooccooooocooo.','.oooccooooocooo.','..oooooooooooo..','....cccccccc....','.....cccccc.....','.....ccddcc.....','.....cccccc.....','....cccccccc....','................','................'],
-    tent: ['................','.......yy.......','.......yy.......','......ytty......','......yttty.....','.....yttttty....','.....yttttty....','....yttttttty...','....yttttttty...','...ytttdttttty..','...yttdddtttty..','..yttdddddtttty.','.yyyyyyyyyyyyyy.','................','................','................'],
-    heart: ['................','................','...pppp..pppp...','..pppppppppppp..','.pppppppppppppp.','.pppppppppppppp.','.pppppppppppppp.','..pppppppppppp..','...pppppppppp...','....pppppppp....','.....pppppp.....','......pppp......','.......pp.......','................','................','................'],
     blank: Array(16).fill('................')
   };
   const state = { destination: 'badge', photoBackground: '#2f3035', size: 16, pixels: [], color: C.o, shape: 'square', rotation: 0, stampSize: '1x1', tool: 'pencil', history: [], image: null, pointer: false, lastPoint: null, cursorX: 7, cursorY: 7, keyboard: false, hover: null, uploadRequest: 0 };
@@ -65,37 +63,27 @@
       ['p', 'circle', 0, 3, 3, 2, 2],
       ['y', 'circle', 0, 3, 2, 2, 2]
     ],
-    planet: [
-      // A little space encounter: all pieces use the ordinary editable stamps.
-      ['c', 'circle', 0, 1, 3, 6, 2],
-      ['t', 'circle', 0, 2, 2, 4, 4],
-      ['c', 'orbit-front', 0, 1, 3, 6, 2],
-      // Every saucer layer shares the same 3-by-2 cell box; it stays centered
-      // and can still be erased or recolored one canvas cell at a time.
-      ['y', 'ufo-beam', 0, 5, 0, 3, 2],
-      ['c', 'ufo-dome', 0, 5, 0, 3, 2],
-      ['p', 'ufo-saucer', 0, 5, 0, 3, 2],
-      ['y', 'ufo-lights', 0, 5, 0, 3, 2],
-      ['y', 'sparkle', 0, 0, 0, 1, 1],
-      ['o', 'sparkle', 0, 3, 0, 1, 1],
-      ['y', 'sparkle', 0, 7, 3, 1, 1],
-      ['p', 'sparkle', 0, 7, 6, 1, 1],
-      ['y', 'sparkle', 0, 0, 7, 1, 1]
-    ],
     'gem-pattern': (() => {
-      // Alternating rows of four-point gems echo the stepped brand pattern.
-      // Every quadrant is a separate cell, even on the smallest grid.
+      // Eight-cell reference: two quarter-circle fields flank a diagonal
+      // procession of gems, each built from the selectable Curve brush.
       const pieces = [];
-      for (let row = 0; row < 4; row++) {
-        for (let left = row % 2 ? -1 : 0; left < 8; left += 2) {
-          const quadrants = [
-            ['a', 0, left, row * 2], ['o', 90, left + 1, row * 2],
-            ['a', 180, left + 1, row * 2 + 1], ['o', 270, left, row * 2 + 1]
-          ];
-          for (const [color, rotation, x, y] of quadrants) {
-            if (x >= 0 && x < 8) pieces.push([color, 'gem-quarter', rotation, x, y, 1, 1]);
-          }
+      for (let y = 0; y < 8; y++) {
+        for (let x = 0; x < 8; x++) {
+          if (x + y < 6) pieces.push([(x + y) % 2 ? 'o' : 'y', 'quarter', 270, x, y, 1, 1]);
+          if (x + y > 8) pieces.push([(x + y) % 2 ? 'y' : 'o', 'quarter', 90, x, y, 1, 1]);
         }
+      }
+      // Four small corner accents complete the reference without a background.
+      pieces.push(['o', 'curved', 270, 0, 0, 1, 1]);
+      pieces.push(['o', 'curved', 0, 7, 0, 1, 1]);
+      pieces.push(['o', 'curved', 180, 0, 7, 1, 1]);
+      pieces.push(['y', 'curved', 90, 7, 7, 1, 1]);
+      for (let row = 0; row < 7; row++) {
+        const x = 6 - row, y = row;
+        pieces.push(['y', 'curved', 90, x, y, 1, 1]);
+        pieces.push(['y', 'curved', 180, x + 1, y, 1, 1]);
+        pieces.push(['o', 'curved', 0, x, y + 1, 1, 1]);
+        pieces.push(['o', 'curved', 270, x + 1, y + 1, 1, 1]);
       }
       return pieces;
     })(),
@@ -109,17 +97,7 @@
       ['y', 'square', 0, 0, 0, 8, 8],
       ['o', 'q-reference', 0, 0, 0, 8, 8]
     ],
-    cactus: [
-      ['v', 'circle', 0, 3, 1, 2, 2],
-      ['v', 'square', 0, 3, 2, 2, 4],
-      ['v', 'circle', 0, 1, 3, 2, 2],
-      ['v', 'square', 0, 2, 4, 2, 1],
-      ['v', 'circle', 0, 5, 2, 2, 2],
-      ['v', 'square', 0, 4, 3, 2, 1],
-      ['y', 'circle', 0, 3, 0, 2, 2],
-      ['p', 'square', 0, 2, 5, 4, 2],
-      ['c', 'square', 0, 2, 5, 4, 1]
-    ]
+
   };
   function pixelsFromTemplate(name, size) {
     if (shapeStarters[name]) {
@@ -217,15 +195,7 @@
     o.beginPath();
     if (shape === 'circle') o.arc(.5, .5, .5, 0, Math.PI * 2);
     else if (shape === 'triangle') { o.moveTo(0, 0); o.lineTo(1, 1); o.lineTo(0, 1); o.closePath(); }
-    else if (shape === 'orbit-front') { o.moveTo(0, .55); o.bezierCurveTo(.1, .9, .73, 1, 1, .52); o.bezierCurveTo(.93, .88, .3, 1.06, 0, .68); o.closePath(); }
-    else if (shape === 'ufo-beam') { o.moveTo(.44, .66); o.lineTo(.56, .66); o.lineTo(.65, .94); o.lineTo(.35, .94); o.closePath(); }
-    else if (shape === 'ufo-dome') { o.moveTo(.3, .47); o.bezierCurveTo(.3, .03, .7, .03, .7, .47); o.closePath(); }
-    else if (shape === 'ufo-saucer') { o.moveTo(.04, .48); o.quadraticCurveTo(.5, .32, .96, .48); o.quadraticCurveTo(.88, .7, .5, .7); o.quadraticCurveTo(.12, .7, .04, .48); o.closePath(); }
-    else if (shape === 'ufo-lights') { for (const x of [.25, .5, .75]) { o.moveTo(x + .035, .565); o.arc(x, .565, .035, 0, Math.PI * 2); } }
     else if (shape === 'semicircle') { o.moveTo(0, 1); o.arc(.5, 1, .5, Math.PI, 0); o.closePath(); }
-    else if (shape === 'sparkle') { o.moveTo(.5, .1); o.quadraticCurveTo(.46, .46, .1, .5); o.quadraticCurveTo(.46, .54, .5, .9); o.quadraticCurveTo(.54, .54, .9, .5); o.quadraticCurveTo(.54, .46, .5, .1); o.closePath(); }
-    else if (shape === 'gem-quarter') { o.moveTo(1, 1); o.lineTo(1, 0); o.lineTo(1, .35); o.lineTo(.92, .35); o.lineTo(.92, .57); o.lineTo(.84, .57); o.lineTo(.84, .72); o.lineTo(.72, .72); o.lineTo(.72, .84); o.lineTo(.57, .84); o.lineTo(.57, .92); o.lineTo(.35, .92); o.lineTo(.35, 1); o.lineTo(0, 1); o.closePath(); }
-    else if (shape === 'slash') { o.moveTo(0, 0); o.lineTo(.28, 0); o.lineTo(1, .72); o.lineTo(1, 1); o.lineTo(.72, 1); o.lineTo(0, .28); o.closePath(); }
     else if (shape === 'quarter') { o.moveTo(0, 1); o.arc(0, 1, 1, -Math.PI / 2, 0); o.closePath(); }
     else if (shape === 'curved') { o.moveTo(0, 0); o.lineTo(1, 0); o.lineTo(1, 1); o.arc(0, 1, 1, 0, -Math.PI / 2, true); o.closePath(); }
     else o.rect(0, 0, 1, 1);

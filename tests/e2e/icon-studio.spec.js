@@ -212,13 +212,17 @@ test('quarter and concave curve stamps fill complementary areas', async ({ page 
   expect((await badgePixel(page, 156, 68))[3]).toBe(255);
 });
 
-test('background fill reaches the transparent corners of curved starter pieces and remains undoable', async ({ page }) => {
+test('background fill reaches transparent corners of curved pieces and remains undoable', async ({ page }) => {
   await openStudio(page);
-  await page.locator('[data-icon-template="cactus"]').click();
-  await page.locator('[data-icon-tool="fill"]').click();
-  await page.locator('[data-icon-color="#f3e9c4"]').click();
+  await page.locator('[data-icon-template="blank"]').click();
+  await page.locator('[data-icon-color="#f8d23d"]').click();
+  await page.locator('[data-icon-shape="circle"]').click();
+  await page.locator('#iconBrushSize').fill('4');
   const canvas = page.locator('#iconCanvas'), box = await canvas.boundingBox();
   const clickPixel = (x, y) => canvas.click({ position: { x: box.width * x / 512, y: box.height * y / 512 } });
+  await clickPixel(195, 5); // A four-cell circle with a transparent top-left corner.
+  await page.locator('[data-icon-tool="fill"]').click();
+  await page.locator('[data-icon-color="#f3e9c4"]').click();
   expect((await badgePixel(page, 195, 5))[3]).toBe(0);
   // Click a transparent point inside the yellow circle's bounding cell.
   await clickPixel(195, 5);

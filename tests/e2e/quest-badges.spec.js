@@ -36,7 +36,7 @@ test('a badge made in the workshop returns to the unfinished quest', async ({ pa
   await page.locator('#hostForm input[name="title"]').fill('My unfinished quest');
   await page.locator('[data-action="open-badge-studio"]').click();
   await expect(page.locator('[data-workshop-panel="icon"]')).toBeVisible();
-  await page.locator('[data-icon-template="heart"]').click();
+  await page.locator('[data-icon-template="mushroom"]').click();
   await page.locator('[data-icon-action="use"]').click();
   await expect(page.locator('#hostView')).toBeVisible();
   await expect(page.locator('#questBadgePreview img')).toBeVisible();
