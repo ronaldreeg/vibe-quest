@@ -32,7 +32,7 @@
   const outputHint = document.querySelector('#iconOutputHint');
   const backgroundOptions = document.querySelector('#iconPhotoBackground');
   const previewLabel = document.querySelector('#iconPreviewLabel');
-  const C = { o: '#fa622e', y: '#f8d23d', c: '#f3e9c4', t: '#0f8fb1', d: '#2f3035', p: '#f45077', v: '#9da962' };
+  const C = { o: '#fa622e', a: '#f6a938', y: '#f8d23d', c: '#f3e9c4', t: '#0f8fb1', d: '#2f3035', p: '#f45077', v: '#9da962' };
   const patterns = {
     spark: ['................','.......yy.......','.......yy.......','......yyyy......','......yyyy......','.....yyyyyy.....','..yyyyyyyyyyyy..','..yyyyyyyyyyyy..','.....yyyyyy.....','......yyyy......','......yyyy......','.......yy.......','.......yy.......','................','................','................'],
     mushroom: ['................','.....oooooo.....','...oooooooooo...','..oooccoooccoo..','.ooooccoooccooo.','.oooooooooooooo.','.oooccooooocooo.','.oooccooooocooo.','..oooooooooooo..','....cccccccc....','.....cccccc.....','.....ccddcc.....','.....cccccc.....','....cccccccc....','................','................'],
@@ -82,6 +82,23 @@
       ['p', 'sparkle', 0, 7, 6, 1, 1],
       ['y', 'sparkle', 0, 0, 7, 1, 1]
     ],
+    'gem-pattern': (() => {
+      // Alternating rows of four-point gems echo the stepped brand pattern.
+      // Every quadrant is a separate cell, even on the smallest grid.
+      const pieces = [];
+      for (let row = 0; row < 4; row++) {
+        for (let left = row % 2 ? -1 : 0; left < 8; left += 2) {
+          const quadrants = [
+            ['a', 0, left, row * 2], ['o', 90, left + 1, row * 2],
+            ['a', 180, left + 1, row * 2 + 1], ['o', 270, left, row * 2 + 1]
+          ];
+          for (const [color, rotation, x, y] of quadrants) {
+            if (x >= 0 && x < 8) pieces.push([color, 'gem-quarter', rotation, x, y, 1, 1]);
+          }
+        }
+      }
+      return pieces;
+    })(),
     vibe: [
       // A single scalable word, split into editable cells by the normal stamp
       // renderer. Its fine letterforms survive even the eight-cell grid.
@@ -169,7 +186,7 @@
     snapshot(); state.uploadRequest++;
     state.image = null; upload.value = ''; uploadControls.hidden = true;
     state.pixels = pixelsFromTemplate(name, state.size);
-    say(name === 'blank' ? 'Blank canvas ready.' : `${name[0].toUpperCase() + name.slice(1)} design ready to customize.`);
+    say(name === 'blank' ? 'Blank canvas ready.' : `${name === 'gem-pattern' ? 'Gem pattern' : name[0].toUpperCase() + name.slice(1)} design ready to customize.`);
     render();
   }
   function resize(size) {
@@ -207,6 +224,7 @@
     else if (shape === 'ufo-lights') { for (const x of [.25, .5, .75]) { o.moveTo(x + .035, .565); o.arc(x, .565, .035, 0, Math.PI * 2); } }
     else if (shape === 'semicircle') { o.moveTo(0, 1); o.arc(.5, 1, .5, Math.PI, 0); o.closePath(); }
     else if (shape === 'sparkle') { o.moveTo(.5, .1); o.quadraticCurveTo(.46, .46, .1, .5); o.quadraticCurveTo(.46, .54, .5, .9); o.quadraticCurveTo(.54, .54, .9, .5); o.quadraticCurveTo(.54, .46, .5, .1); o.closePath(); }
+    else if (shape === 'gem-quarter') { o.moveTo(1, 1); o.lineTo(1, 0); o.lineTo(1, .35); o.lineTo(.92, .35); o.lineTo(.92, .57); o.lineTo(.84, .57); o.lineTo(.84, .72); o.lineTo(.72, .72); o.lineTo(.72, .84); o.lineTo(.57, .84); o.lineTo(.57, .92); o.lineTo(.35, .92); o.lineTo(.35, 1); o.lineTo(0, 1); o.closePath(); }
     else if (shape === 'slash') { o.moveTo(0, 0); o.lineTo(.28, 0); o.lineTo(1, .72); o.lineTo(1, 1); o.lineTo(.72, 1); o.lineTo(0, .28); o.closePath(); }
     else if (shape === 'quarter') { o.moveTo(0, 1); o.arc(0, 1, 1, -Math.PI / 2, 0); o.closePath(); }
     else if (shape === 'curved') { o.moveTo(0, 0); o.lineTo(1, 0); o.lineTo(1, 1); o.arc(0, 1, 1, 0, -Math.PI / 2, true); o.closePath(); }
