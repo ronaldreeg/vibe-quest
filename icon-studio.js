@@ -36,7 +36,6 @@
   const patterns = {
     spark: ['................','.......yy.......','.......yy.......','......yyyy......','......yyyy......','.....yyyyyy.....','..yyyyyyyyyyyy..','..yyyyyyyyyyyy..','.....yyyyyy.....','......yyyy......','......yyyy......','.......yy.......','.......yy.......','................','................','................'],
     mushroom: ['................','.....oooooo.....','...oooooooooo...','..oooccoooccoo..','.ooooccoooccooo.','.oooooooooooooo.','.oooccooooocooo.','.oooccooooocooo.','..oooooooooooo..','....cccccccc....','.....cccccc.....','.....ccddcc.....','.....cccccc.....','....cccccccc....','................','................'],
-    skull: ['................','................','....ooooooo.....','...occccccco....','..occccccccco...','..occccccccco...','..octtcccttco...','..octtcccttco...','..octtccdttco...','..occcccdccco...','....ocpcpco.....','....ocpppco.....','....ooooooo.....','................','................','................'],
     blank: Array(16).fill('................')
   };
   const state = { destination: 'badge', photoBackground: '#2f3035', size: 16, pixels: [], color: C.o, shape: 'square', rotation: 0, stampSize: '1x1', tool: 'pencil', history: [], image: null, pointer: false, lastPoint: null, cursorX: 7, cursorY: 7, keyboard: false, hover: null, uploadRequest: 0 };
@@ -100,7 +99,41 @@
     ],
 
   };
+  // Each reference tile is a square, optionally overlaid with a triangle.
+  // Lowercase token: background color, triangle color, clockwise rotation.
+  const skullReference = [
+    'o yd90 o yd90 o yd90 o yd90 o yd90 o yd90 o yd90 o yd90',
+    'yd90 o yd90 o yd90 o yd90 o yd90 o yd90 o yd90 o yd90 o',
+    'o yd90 o yd90 o o o o o o o yd90 o yd90 o yd90',
+    'yd90 o yd90 o c c c c c c c o yd90 o yd90 o',
+    'o yd90 o c c c c c c c c c o yd90 o y',
+    'y o o c c c c c c c c c o o d o',
+    'o yd0 o c d d c c c d d c o yd270 o y',
+    'y o o c c c c c c c c c o o d o',
+    'o yd0 o c c c c d c c c c o yd270 o y',
+    'y o o c c c c d c c c c o o d o',
+    'o yd0 y o d c c c c c c d y yd270 o y',
+    'y o d o c d c c c c d c o o d o',
+    'o d o o c d d d d d d c o d o y',
+    'y o oy270 y o c c c c c c o y oy0 d o',
+    'o d o oy90 o o c c c c o o oy180 d o y',
+    'y o d o d o d o d o d o d o d o'
+  ].map(row => row.split(' '));
   function pixelsFromTemplate(name, size) {
+    if (name === 'skull') {
+      const pixels = Array(size * size).fill(null), scale = size / 16;
+      skullReference.forEach((row, y) => row.forEach((tile, x) => {
+        const left = x * scale, top = y * scale;
+        for (let dy = 0; dy < scale; dy++) for (let dx = 0; dx < scale; dx++) {
+          const index = (top + dy) * size + left + dx;
+          const base = piece(C[tile[0]], 'square', 0, dx, dy, scale, scale);
+          pixels[index] = tile.length === 1 ? base : {
+            ...piece(C[tile[1]], 'triangle', Number(tile.slice(2)), dx, dy, scale, scale), under: base
+          };
+        }
+      }));
+      return pixels;
+    }
     if (shapeStarters[name]) {
       const pixels = Array(size * size).fill(null), scale = size / 8;
       shapeStarters[name].forEach(([color, shape, rotation, left, top, width, height]) => {
@@ -164,8 +197,13 @@
   function template(name) {
     snapshot(); state.uploadRequest++;
     state.image = null; upload.value = ''; uploadControls.hidden = true;
+    // The reference uses a 16×16 layout; show it at full detail when selected.
+    const expandedSkull = name === 'skull' && state.size === 8;
+    if (expandedSkull) {
+      state.size = 16; state.cursorX *= 2; state.cursorY *= 2; updateControls();
+    }
     state.pixels = pixelsFromTemplate(name, state.size);
-    say(name === 'blank' ? 'Blank canvas ready.' : `${name === 'gem-pattern' ? 'Gem pattern' : name[0].toUpperCase() + name.slice(1)} design ready to customize.`);
+    say(expandedSkull ? 'Skull design ready on the 16 × 16 grid to keep its detail.' : name === 'blank' ? 'Blank canvas ready.' : `${name === 'gem-pattern' ? 'Gem pattern' : name[0].toUpperCase() + name.slice(1)} design ready to customize.`);
     render();
   }
   function resize(size) {
