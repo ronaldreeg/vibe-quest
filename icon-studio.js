@@ -34,7 +34,7 @@
   const previewLabel = document.querySelector('#iconPreviewLabel');
   const C = { o: '#fa622e', a: '#f6a938', y: '#f8d23d', c: '#f3e9c4', t: '#0f8fb1', d: '#2f3035', p: '#f45077', v: '#9da962' };
   const patterns = {
-    spark: ['................','.......yy.......','.......yy.......','......yyyy......','......yyyy......','.....yyyyyy.....','..yyyyyyyyyyyy..','..yyyyyyyyyyyy..','.....yyyyyy.....','......yyyy......','......yyyy......','.......yy.......','.......yy.......','................','................','................'],
+    spark: ['................','................','.......yy.......','.......yy.......','......yyyy......','......yyyy......','.....yyyyyy.....','..yyyyyyyyyyyy..','..yyyyyyyyyyyy..','.....yyyyyy.....','......yyyy......','......yyyy......','.......yy.......','.......yy.......','................','................'],
     mushroom: ['................','.....oooooo.....','...oooooooooo...','..oooccoooccoo..','.ooooccoooccooo.','.oooooooooooooo.','.oooccooooocooo.','.oooccooooocooo.','..oooooooooooo..','....cccccccc....','.....cccccc.....','.....ccddcc.....','.....cccccc.....','....cccccccc....','................','................'],
     blank: Array(16).fill('................')
   };
@@ -120,6 +120,20 @@
     'y o d o d o d o d o d o d o d o'
   ].map(row => row.split(' '));
   function pixelsFromTemplate(name, size) {
+    if (name === 'spark') {
+      // The orange half uses the same editable triangle brush as the studio.
+      // At 32×32, each reference tile spans two cells and keeps its diagonal.
+      const chunky = ['........', '...yy...', '..yyyy..', '.yyyyyy.', '.yyyyyy.', '..yyyy..', '...yy...', '........'];
+      const span = Math.max(1, size / 16);
+      return Array.from({ length: size * size }, (_, i) => {
+        const col = i % size, row = Math.floor(i / size);
+        const x = Math.floor(col * 16 / size), y = Math.floor(row * 16 / size);
+        if ((size === 8 ? chunky[row][col] : patterns.spark[y][x]) !== 'y') return null;
+        const dx = col % span, dy = row % span;
+        const base = piece(C.y, 'square', 0, dx, dy, span, span);
+        return col < size / 2 ? { ...piece(C.o, 'triangle', 0, dx, dy, span, span), under: base } : base;
+      });
+    }
     if (name === 'skull') {
       const pixels = Array(size * size).fill(null), scale = size / 16;
       skullReference.forEach((row, y) => row.forEach((tile, x) => {
