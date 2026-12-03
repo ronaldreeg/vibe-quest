@@ -383,7 +383,8 @@
     context.restore();
   }
 
-  function drawQuestPatternRegion(x, y, width, height, offsetX = 0, offsetY = -6, background = studio.accent, tileWidth = SIZE * 0.75) {
+  // Portal and Quest gems use a 30% smaller motif; Signal sets its own size.
+  function drawQuestPatternRegion(x, y, width, height, offsetX = 0, offsetY = -6, background = studio.accent, tileWidth = SIZE * 0.75 * 0.7) {
     context.save();
     context.beginPath();
     context.rect(x, y, width, height);
