@@ -801,8 +801,18 @@ const store = {
   }
 };
 
+// GitHub Pages serves /workshop/ through a small landing page that sends the
+// browser here. Retain authentication fragments and unrelated query params.
+const workshopBootstrapUrl = new URL(window.location.href);
+const workshopBootstrap = workshopBootstrapUrl.searchParams.get("_vv_workshop") === "1";
+if (workshopBootstrap && ["http:", "https:"].includes(workshopBootstrapUrl.protocol)) {
+  workshopBootstrapUrl.pathname = "/workshop";
+  workshopBootstrapUrl.searchParams.delete("_vv_workshop");
+  window.history.replaceState(window.history.state, "", workshopBootstrapUrl);
+}
+
 const state = {
-  view: "discover",
+  view: workshopBootstrap || /^\/workshop\/?$/.test(window.location.pathname) ? "share" : "discover",
   authMode: "signin",
   activeTiming: "all",
   activeTypes: [],
@@ -1078,7 +1088,7 @@ function publicEditorialPhoto(path) {
   if (!path) return "";
   if (String(path).startsWith("site:")) {
     const assetPath = String(path).slice(5).replace(/^\/+/, "");
-    return new URL(`./${assetPath}`, window.location.href).href;
+    return new URL(`./${assetPath}`, document.baseURI).href;
   }
   if (!window.vvSupabase) return "";
   return window.vvSupabase.storage.from(EDITORIAL_MEDIA_BUCKET).getPublicUrl(path).data.publicUrl || "";
@@ -2991,7 +3001,30 @@ function renderStats() {
   syncAdminSurfaces();
 }
 
+let lastRenderedView = state.view;
+function syncWorkshopUrl() {
+  if (!["http:", "https:"].includes(window.location.protocol)) return;
+  const workshopPath = /^\/workshop\/?$/.test(window.location.pathname);
+  if (workshopPath === (state.view === "share")) return;
+  // Remember the previous screen for Back, even for non-Workshop app views.
+  window.history.replaceState({ ...window.history.state, vvView: lastRenderedView }, "", window.location.href);
+  const url = new URL(window.location.href);
+  url.pathname = state.view === "share" ? "/workshop" : "/";
+  if (state.view === "share") url.searchParams.delete(SHARED_ACTIVITY_PARAM);
+  window.history.pushState({ ...window.history.state, vvView: state.view }, "", url);
+}
+
+window.addEventListener("popstate", (event) => {
+  const isWorkshop = /^\/workshop\/?$/.test(window.location.pathname);
+  state.view = isWorkshop ? "share" : event.state?.vvView && event.state.vvView !== "share" ? event.state.vvView : "discover";
+  lastRenderedView = state.view;
+  render();
+  window.scrollTo({ top: 0, behavior: "auto" });
+});
+
 function renderViews() {
+  syncWorkshopUrl();
+  lastRenderedView = state.view;
   const isDiscover = state.view === "discover";
   const isOutThere = state.view === "out-there";
   const isSaved = state.view === "saved";
@@ -3851,6 +3884,7 @@ function activityShareUrl(id) {
   const isLocalPreview = window.location.protocol === "file:"
     || ["localhost", "127.0.0.1"].includes(window.location.hostname);
   const url = new URL(isLocalPreview ? PUBLIC_SITE_URL : window.location.href);
+  url.pathname = "/";
   url.search = "";
   url.hash = "";
   url.searchParams.set(SHARED_ACTIVITY_PARAM, id);
@@ -4015,7 +4049,7 @@ async function handleRemoteAuthSubmit(data, email, password) {
         options: {
           data: { name, city },
           ...(window.location.protocol === "http:" || window.location.protocol === "https:"
-            ? { emailRedirectTo: `${window.location.origin}${window.location.pathname}` }
+            ? { emailRedirectTo: accountRedirectUrl() }
             : {})
         }
       }
@@ -4567,7 +4601,7 @@ async function signOut() {
 
 function accountRedirectUrl() {
   return ["http:", "https:"].includes(window.location.protocol)
-    ? `${window.location.origin}${window.location.pathname}`
+    ? `${window.location.origin}/`
     : "https://www.vibe-quest.net/";
 }
 
