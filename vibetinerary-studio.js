@@ -498,28 +498,16 @@
     context.closePath();
   }
 
-  let gemSeaCache = null;
-  let gemSeaHasMarks = false;
-  function drawQuestGemSea() {
-    const hasMarks = questMarks.complete && questMarks.naturalWidth > 0 && questMarks.naturalHeight > 0;
-    if (!gemSeaCache || gemSeaHasMarks !== hasMarks) {
-      gemSeaCache = document.createElement('canvas');
-      gemSeaCache.width = WIDTH;
-      gemSeaCache.height = TREASURE_MAP_BOTTOM - TREASURE_MAP_TOP;
-      const sea = gemSeaCache.getContext('2d');
-      const spacing = 39;
-      const gemSize = 38;
-      // Cache the static lattice so editing route text does not redraw hundreds of gems.
-      for (let row = 0, y = 9; y < gemSeaCache.height + gemSize; row += 1, y += spacing) {
-        for (let col = 0, x = TREASURE_MAP_LEFT - 10 + (row % 2) * spacing / 2;
-          x < TREASURE_MAP_RIGHT + gemSize; col += 1, x += spacing) {
-          drawQuestGem((col + row * 3) % QUEST_MARKS.length, x, y, gemSize, sea);
-        }
-      }
-      gemSeaHasMarks = hasMarks;
-    }
-    // The island is translucent, so exclude its actual transformed outline
-    // rather than allowing the surrounding pattern to show through it.
+  function drawQuestGemHalo() {
+    // The same spark is scattered around the shore at varying sizes.
+    const sparks = [
+      [138, 442, 30], [199, 441, 56], [275, 405, 40],
+      [110, 494, 55], [77, 607, 55],
+      [772, 405, 40], [817, 400, 32], [997, 531, 55], [1012, 589, 30],
+      [106, 930, 30], [171, 932, 55], [491, 998, 30],
+      [853, 968, 42], [922, 959, 55], [950, 905, 40]
+    ];
+    // The island is translucent, so keep sparks outside its outline.
     context.save();
     context.beginPath();
     context.rect(TREASURE_MAP_LEFT, TREASURE_MAP_TOP,
@@ -532,7 +520,7 @@
     context.restore();
     context.clip('evenodd');
 
-    context.drawImage(gemSeaCache, 0, TREASURE_MAP_TOP);
+    sparks.forEach(([x, y, size]) => drawQuestGem(4, x, y, size));
     context.restore();
   }
 
@@ -591,7 +579,7 @@
     );
     context.clip();
 
-    drawQuestGemSea();
+    drawQuestGemHalo();
     drawIslandDepth();
 
     context.save();
