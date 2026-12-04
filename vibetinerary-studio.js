@@ -536,6 +536,50 @@
     context.restore();
   }
 
+  function drawIslandDepth() {
+    // The island is translucent: keep the offset shadow and its stepped
+    // highlights outside the original silhouette so they never show through.
+    context.save();
+    context.beginPath();
+    context.rect(TREASURE_MAP_LEFT, TREASURE_MAP_TOP,
+      TREASURE_MAP_RIGHT - TREASURE_MAP_LEFT, TREASURE_MAP_BOTTOM - TREASURE_MAP_TOP);
+    context.save();
+    context.translate(540, 690);
+    context.scale(0.88, 0.88);
+    context.translate(-540, -690);
+    traceTreasureIsland();
+    context.restore();
+    context.clip('evenodd');
+
+    context.translate(540, 690);
+    context.scale(0.88, 0.88);
+    context.translate(-540, -690);
+    context.lineJoin = 'miter';
+    context.save();
+    context.translate(0, 28);
+    context.beginPath();
+    traceTreasureIsland();
+    context.fillStyle = COLORS.charcoalDeep;
+    context.fill();
+    context.strokeStyle = rgba(COLORS.cream, 0.83);
+    context.lineWidth = 3;
+    context.setLineDash([30, 9, 6, 9]);
+    context.stroke();
+    context.restore();
+
+    context.save();
+    context.translate(0, 14);
+    context.beginPath();
+    traceTreasureIsland();
+    context.fillStyle = COLORS.tealDeep;
+    context.fill();
+    context.strokeStyle = rgba(COLORS.teal, 0.8);
+    context.lineWidth = 4;
+    context.stroke();
+    context.restore();
+    context.restore();
+  }
+
   function drawTerrainMap(accent) {
     context.save();
     context.beginPath();
@@ -548,6 +592,7 @@
     context.clip();
 
     drawQuestGemSea();
+    drawIslandDepth();
 
     context.save();
     context.translate(540, 690);
