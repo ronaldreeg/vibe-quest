@@ -1,6 +1,14 @@
 const { test, expect } = require('@playwright/test');
 
 test('a shared Workshop link opens directly and works with reload and browser navigation', async ({ page }) => {
+  const appLoads = [];
+  page.on('request', request => {
+    if (!request.isNavigationRequest() || request.frame() !== page.mainFrame()) return;
+    const url = new URL(request.url());
+    if (url.pathname === '/' && url.searchParams.get('_vv_workshop') === '1') {
+      appLoads.push(url.searchParams.get('_vv_workshop_load'));
+    }
+  });
   const response = await page.goto('/workshop?source=friend#hello', { waitUntil: 'domcontentloaded' });
   expect(response.ok()).toBeTruthy();
   await expect(page).toHaveURL(/\/workshop\/?\?source=friend#hello$/);
@@ -16,6 +24,12 @@ test('a shared Workshop link opens directly and works with reload and browser na
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page).toHaveURL(/\/workshop\/?\?source=friend#hello$/);
   await expect(page.locator('#shareView')).toBeVisible();
+  // Reloading the Workshop must fetch a fresh app shell, while keeping its
+  // cache-busting parameter out of the shareable URL.
+  expect(appLoads).toHaveLength(2);
+  expect(appLoads[0]).toBeTruthy();
+  expect(appLoads[1]).toBeTruthy();
+  expect(appLoads[1]).not.toBe(appLoads[0]);
   await page.locator('[data-workshop-mode="icon"]').click();
   await expect(page.locator('[data-workshop-panel="icon"]')).toBeVisible();
 

@@ -18,6 +18,9 @@
     const destination = new URL('/', window.location.origin);
     destination.search = window.location.search;
     destination.searchParams.set('_vv_workshop', '1');
+    // The landing page redirects to the app on every visit. Give that request
+    // a fresh URL so the browser does not reuse a cached copy of the app HTML.
+    destination.searchParams.set('_vv_workshop_load', `${Date.now()}-${Math.random().toString(36).slice(2)}`);
     destination.hash = window.location.hash;
     window.location.replace(destination.href);
   </script>

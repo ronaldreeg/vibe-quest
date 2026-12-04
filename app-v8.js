@@ -808,6 +808,7 @@ const workshopBootstrap = workshopBootstrapUrl.searchParams.get("_vv_workshop") 
 if (workshopBootstrap && ["http:", "https:"].includes(workshopBootstrapUrl.protocol)) {
   workshopBootstrapUrl.pathname = "/workshop";
   workshopBootstrapUrl.searchParams.delete("_vv_workshop");
+  workshopBootstrapUrl.searchParams.delete("_vv_workshop_load");
   window.history.replaceState(window.history.state, "", workshopBootstrapUrl);
 }
 
