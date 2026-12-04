@@ -252,7 +252,7 @@
     context.fillStyle = accent;
     context.fillRect(0, 0, 22, HEIGHT);
     drawBrand(58, 28, 148);
-    drawSingleLine("VIBETINERARY / VIBE COMBO", 252, 75, 740, 28, 19, accent);
+    drawSingleLine("VIBETINERARY", 252, 75, 740, 28, 19, accent);
     drawSingleLine(`${copy.points.length} POINT${copy.points.length === 1 ? "" : "S"} / ONE GOOD DAY`, 252, 112, 740, 22, 16, COLORS.cream);
 
     const titleEnd = drawText(copy.title, {
