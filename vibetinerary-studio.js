@@ -356,26 +356,26 @@
     return regularPolygonPoints(safeCount).map((point) => ({ point }));
   }
 
-  function drawPixelSpark(x, y, size, color) {
+  function drawPixelSpark(x, y, size, color, target = context) {
     const unit = Math.max(3, Math.round(size / 5));
-    context.fillStyle = color;
-    context.fillRect(x - unit / 2, y - size / 2, unit, size);
-    context.fillRect(x - size / 2, y - unit / 2, size, unit);
-    context.fillRect(x - unit * 1.5, y - unit * 1.5, unit, unit);
-    context.fillRect(x + unit * 0.5, y + unit * 0.5, unit, unit);
+    target.fillStyle = color;
+    target.fillRect(x - unit / 2, y - size / 2, unit, size);
+    target.fillRect(x - size / 2, y - unit / 2, size, unit);
+    target.fillRect(x - unit * 1.5, y - unit * 1.5, unit, unit);
+    target.fillRect(x + unit * 0.5, y + unit * 0.5, unit, unit);
   }
 
-  function drawQuestGem(index, centerX, centerY, size) {
+  function drawQuestGem(index, centerX, centerY, size, target = context) {
     const mark = QUEST_MARKS[index % QUEST_MARKS.length];
     if (!questMarks.complete || questMarks.naturalWidth <= 0 || questMarks.naturalHeight <= 0) {
-      drawPixelSpark(centerX, centerY, size * 0.7, MAP_POINT_COLORS[index % MAP_POINT_COLORS.length]);
+      drawPixelSpark(centerX, centerY, size * 0.7, MAP_POINT_COLORS[index % MAP_POINT_COLORS.length], target);
       return;
     }
 
     const sourceScale = questMarks.naturalWidth / 1920;
-    context.save();
-    context.imageSmoothingEnabled = false;
-    context.drawImage(
+    target.save();
+    target.imageSmoothingEnabled = false;
+    target.drawImage(
       questMarks,
       mark.x * sourceScale,
       0,
@@ -386,7 +386,7 @@
       size,
       size
     );
-    context.restore();
+    target.restore();
   }
 
   function drawPixelTree(x, y, size, color, variant = 0) {
@@ -455,18 +455,6 @@
     context.fillRect(x + unit * 8, y + unit * 8, unit, unit * 2);
   }
 
-  function drawQuestGemHalo() {
-    const halo = [
-      [126, 380, 0, 28], [236, 364, 3, 36], [350, 378, 6, 24], [462, 356, 2, 34],
-      [578, 376, 5, 28], [696, 354, 1, 38], [816, 376, 4, 28], [938, 390, 0, 34],
-      [64, 492, 6, 30], [56, 616, 2, 38], [68, 742, 5, 26], [58, 866, 1, 34],
-      [1014, 492, 3, 32], [1020, 616, 6, 26], [1012, 742, 2, 38], [1018, 866, 5, 30],
-      [132, 1002, 1, 32], [252, 1010, 4, 24], [376, 1008, 0, 38], [502, 1012, 3, 28],
-      [628, 1008, 6, 34], [752, 1012, 2, 26], [874, 1004, 5, 38], [966, 982, 1, 28]
-    ];
-    halo.forEach(([x, y, mark, size]) => drawQuestGem(mark, x, y, size));
-  }
-
   function traceTreasureIsland() {
     context.moveTo(108, 510);
     context.lineTo(108, 456);
@@ -508,6 +496,44 @@
     context.closePath();
   }
 
+  let gemSeaCache = null;
+  let gemSeaHasMarks = false;
+  function drawQuestGemSea() {
+    const hasMarks = questMarks.complete && questMarks.naturalWidth > 0 && questMarks.naturalHeight > 0;
+    if (!gemSeaCache || gemSeaHasMarks !== hasMarks) {
+      gemSeaCache = document.createElement('canvas');
+      gemSeaCache.width = WIDTH;
+      gemSeaCache.height = TREASURE_MAP_BOTTOM - TREASURE_MAP_TOP;
+      const sea = gemSeaCache.getContext('2d');
+      const spacing = 39;
+      const gemSize = 38;
+      // Cache the static lattice so editing route text does not redraw hundreds of gems.
+      for (let row = 0, y = 9; y < gemSeaCache.height + gemSize; row += 1, y += spacing) {
+        for (let col = 0, x = TREASURE_MAP_LEFT - 10 + (row % 2) * spacing / 2;
+          x < TREASURE_MAP_RIGHT + gemSize; col += 1, x += spacing) {
+          drawQuestGem((col + row * 3) % QUEST_MARKS.length, x, y, gemSize, sea);
+        }
+      }
+      gemSeaHasMarks = hasMarks;
+    }
+    // The island is translucent, so exclude its actual transformed outline
+    // rather than allowing the surrounding pattern to show through it.
+    context.save();
+    context.beginPath();
+    context.rect(TREASURE_MAP_LEFT, TREASURE_MAP_TOP,
+      TREASURE_MAP_RIGHT - TREASURE_MAP_LEFT, TREASURE_MAP_BOTTOM - TREASURE_MAP_TOP);
+    context.save();
+    context.translate(540, 690);
+    context.scale(0.88, 0.88);
+    context.translate(-540, -690);
+    traceTreasureIsland();
+    context.restore();
+    context.clip('evenodd');
+
+    context.drawImage(gemSeaCache, 0, TREASURE_MAP_TOP);
+    context.restore();
+  }
+
   function drawTerrainMap(accent) {
     context.save();
     context.beginPath();
@@ -519,7 +545,7 @@
     );
     context.clip();
 
-    drawQuestGemHalo();
+    drawQuestGemSea();
 
     context.save();
     context.translate(540, 690);
