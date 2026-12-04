@@ -99,7 +99,7 @@ test("all Workshop modes and Out There remain reachable", async ({ page }) => {
     window.vvVibetineraryStudio.render();
     context.bezierCurveTo = originalCurve;
     return {
-      layouts: Array.from({ length: 5 }, (_, index) =>
+      layouts: Array.from({ length: 6 }, (_, index) =>
         window.vvVibetineraryStudio.getTreasureMapPoints(index + 1)
       ),
       routeSegments

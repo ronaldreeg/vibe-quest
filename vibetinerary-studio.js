@@ -3,7 +3,7 @@
 
   const WIDTH = 1080;
   const HEIGHT = 1350;
-  const MAX_POINTS = 5;
+  const MAX_POINTS = 6;
   const TREASURE_MAP_LEFT = 28;
   const TREASURE_MAP_TOP = 344;
   const TREASURE_MAP_RIGHT = 1052;
@@ -22,7 +22,7 @@
     { x: 1368.82, width: 245.06 },
     { x: 1630.88, width: 245.06 }
   ];
-  const MAP_POINT_COLORS = ["#fa622e", "#f8d23d", "#0f8fb1", "#f45077", "#f3e9c4"];
+  const MAP_POINT_COLORS = ["#fa622e", "#f8d23d", "#0f8fb1", "#f45077", "#f3e9c4", "#9da962"];
   const COLORS = {
     charcoal: "#2f3035",
     charcoalDeep: "#22242a",
@@ -353,7 +353,9 @@
       ];
     }
     const safeCount = Math.max(3, Math.min(MAX_POINTS, count));
-    return regularPolygonPoints(safeCount).map((point) => ({ point }));
+    // The six-stop route sits slightly closer to the center so every marker
+    // stays inside the island, including the top and bottom marker tiles.
+    return regularPolygonPoints(safeCount, 540, 690, safeCount === 6 ? 195 : 232).map((point) => ({ point }));
   }
 
   function drawPixelSpark(x, y, size, color, target = context) {
@@ -891,7 +893,7 @@
     studio.points = DEFAULT_POINTS.map((point) => ({ ...point }));
     renderPointEditors();
     updateControlState();
-    setStatus("Build a route with up to five points.");
+    setStatus("Build a route with up to six points.");
     render();
   }
 
