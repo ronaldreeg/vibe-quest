@@ -6,6 +6,7 @@
   const FONT_READING = '"Faculty Glyphic", Georgia, serif';
   const FONT_INTERFACE = '"VT323", monospace';
   const BRAND_MARK_URL = "./assets/brand/VQ-logo-flyer.svg?v=20260925-v1";
+  const BRAND_WORDMARK_URL = "./assets/brand/vibe-quest-sept23.svg?v=20260925-v3";
   const QUEST_MARK_URL = "./assets/brand/vibe-marks-sept25.svg?v=20260925-v2";
   const QUEST_MARKS = {
     "mark-1": { x: 20.08, width: 245.06 },
@@ -50,6 +51,8 @@
 
   const brandMark = new Image();
   brandMark.decoding = "async";
+  const brandWordmark = new Image();
+  brandWordmark.decoding = "async";
   const questMarks = new Image();
   questMarks.decoding = "async";
 
@@ -135,6 +138,25 @@
     const green = (number >> 8) & 255;
     const blue = number & 255;
     return (red * 299 + green * 587 + blue * 114) / 1000 > 150 ? "#2f3035" : "#f3e9c4";
+  }
+
+  // Dark accent swatches need a lighter tint to stay legible on charcoal.
+  function readableAccent(hex) {
+    const number = Number.parseInt(String(hex).replace("#", ""), 16);
+    const base = [(number >> 16) & 255, (number >> 8) & 255, number & 255];
+    const luminance = (rgb) => rgb.reduce((sum, channel, i) => {
+      const value = channel / 255;
+      const linear = value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      return sum + linear * [0.2126, 0.7152, 0.0722][i];
+    }, 0);
+    const background = luminance([47, 48, 53]);
+    let color = base;
+    for (let step = 0; step <= 10; step += 1) {
+      const amount = step / 10;
+      color = base.map((channel, i) => Math.round(channel * (1 - amount) + [243, 233, 196][i] * amount));
+      if ((luminance(color) + 0.05) / (background + 0.05) >= 4.5) break;
+    }
+    return `rgb(${color.join(", ")})`;
   }
 
   function setFont(size, weight = 800, family = FONT_READING) {
@@ -416,53 +438,78 @@
   }
 
   function drawSplitFrame(copy, accent) {
-    context.fillStyle = "#f3e9c4";
-    context.fillRect(0, 0, WIDTH, HEIGHT);
     context.fillStyle = "#2f3035";
-    context.fillRect(0, 0, WIDTH, 118);
+    context.fillRect(0, 0, WIDTH, HEIGHT);
+    drawMedia(0, 118, WIDTH, 590, accent);
     context.fillStyle = accent;
     context.fillRect(0, 108, WIDTH, 10);
-    drawBrand(64, 19, "#f3e9c4", 72);
-    drawMedia(0, 118, WIDTH, 590, accent);
+    context.fillRect(0, 708, WIDTH, 12);
 
-    context.fillStyle = "#2f3035";
-    context.fillRect(0, 708, WIDTH, HEIGHT - 708);
+    // The horizontal logo includes padding and a matching charcoal background.
+    if (brandWordmark.complete && brandWordmark.naturalWidth > 0 && brandWordmark.naturalHeight > 0) {
+      context.save();
+      context.beginPath();
+      context.rect(0, 0, WIDTH, 108);
+      context.clip();
+      context.drawImage(brandWordmark, 46, 12, 230, 98);
+      context.restore();
+    } else {
+      drawBrand(55, 25, "#f3e9c4", 62);
+    }
+    drawSingleLine("GET OUT THERE", {
+      x: 980, y: 63, maxWidth: 250, startSize: 22, minSize: 18,
+      family: "Arial, sans-serif", weight: 500, color: "#fa622e", align: "right"
+    });
+
+    // A small accent-colored pennant joins the selected gem to the photo.
+    context.beginPath();
+    context.moveTo(452, 108);
+    context.lineTo(628, 108);
+    context.lineTo(540, 205);
+    context.closePath();
     context.fillStyle = accent;
-    setFont(26, 800, FONT_INTERFACE);
-    context.textAlign = "left";
-    context.textBaseline = "top";
-    context.fillText(copy.kicker.toUpperCase(), 64, 764);
+    context.fill();
+    drawSymbol(studio.symbol, 540, 107, 156, "#f8d23d");
 
+    drawSingleLine(copy.kicker.toUpperCase(), {
+      x: 64, y: 780, maxWidth: 930, startSize: 26, minSize: 18,
+      color: readableAccent(accent), baseline: "top"
+    });
+
+    // Prefer a single line for short titles, shrinking only as needed; longer
+    // ones can still use two bounded lines without covering the description.
+    setFont(72, 800, FONT_READING);
+    const fitsOneLine = wrapLines(copy.title, 952).length === 1;
     let nextY = drawFittedText(copy.title, {
       x: 64,
-      y: 806,
-      maxWidth: 930,
-      maxLines: 3,
-      startSize: 88,
-      minSize: 60,
-      lineHeight: 1,
+      y: 810,
+      maxWidth: 952,
+      maxLines: fitsOneLine ? 1 : 2,
+      maxHeight: 214,
+      startSize: 100,
+      minSize: 48,
+      lineHeight: 1.04,
       color: "#f3e9c4"
     });
-    nextY += 20;
+    nextY += 18;
     drawFittedText(copy.note, {
       x: 68,
       y: nextY,
-      maxWidth: 930,
+      maxWidth: 948,
       maxLines: 5,
-      maxHeight: Math.max(72, HEIGHT - 115 - nextY),
-      startSize: scaledSubheaderSize(30, copy),
-      minSize: 22,
-      lineHeight: 1.2,
+      maxHeight: Math.max(0, 1230 - nextY),
+      startSize: scaledSubheaderSize(34, copy),
+      minSize: 20,
+      lineHeight: 1.12,
       weight: 600,
       color: "#f3e9c4"
     });
 
-    drawFooterBar(copy, accent, {
-      x: 0,
-      y: HEIGHT - 112,
-      width: WIDTH,
-      height: 112,
-      paddingX: 64
+    context.fillStyle = accent;
+    context.fillRect(0, 1245, WIDTH, HEIGHT - 1245);
+    drawSingleLine(copy.details.toUpperCase(), {
+      x: 64, y: 1298, maxWidth: 952, startSize: 28, minSize: 18,
+      color: contrastColor(accent)
     });
   }
 
@@ -703,8 +750,10 @@
 
   window.vvFlyerStudio = { render };
   brandMark.addEventListener("load", render);
+  brandWordmark.addEventListener("load", render);
   questMarks.addEventListener("load", render);
   brandMark.src = BRAND_MARK_URL;
+  brandWordmark.src = BRAND_WORDMARK_URL;
   questMarks.src = QUEST_MARK_URL;
   updateNoteCount();
   updateSubheaderSizeOutput();
