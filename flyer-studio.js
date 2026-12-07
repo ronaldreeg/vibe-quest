@@ -463,8 +463,8 @@
 
     // A small accent-colored pennant joins the selected gem to the photo.
     context.beginPath();
-    context.moveTo(452, 108);
-    context.lineTo(628, 108);
+    context.moveTo(426, 108);
+    context.lineTo(654, 108);
     context.lineTo(540, 205);
     context.closePath();
     context.fillStyle = accent;
