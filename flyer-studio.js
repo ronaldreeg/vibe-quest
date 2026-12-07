@@ -457,8 +457,8 @@
       drawBrand(55, 25, "#f3e9c4", 62);
     }
     drawSingleLine("GET OUT THERE", {
-      x: 980, y: 63, maxWidth: 250, startSize: 22, minSize: 18,
-      family: "Arial, sans-serif", weight: 500, color: "#fa622e", align: "right"
+      x: 980, y: 63, maxWidth: 250, startSize: 28, minSize: 18,
+      family: FONT_INTERFACE, color: "#fa622e", align: "right"
     });
 
     // A small accent-colored pennant joins the selected gem to the photo.
