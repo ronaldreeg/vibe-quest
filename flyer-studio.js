@@ -372,27 +372,6 @@
     }
   }
 
-  function drawFooterBar(copy, accent, options) {
-    const { x, y, width, height, paddingX } = options;
-    const centerY = y + height / 2;
-    const symbolSize = Math.min(82, height - 28);
-    const symbolX = x + width - paddingX;
-    const textX = x + paddingX;
-    const textMaxWidth = Math.max(160, symbolX - symbolSize / 2 - 28 - textX);
-
-    context.fillStyle = accent;
-    context.fillRect(x, y, width, height);
-    drawSingleLine(copy.details.toUpperCase(), {
-      x: textX,
-      y: centerY,
-      maxWidth: textMaxWidth,
-      startSize: 28,
-      minSize: 18,
-      color: contrastColor(accent)
-    });
-    drawSymbol(studio.symbol, symbolX, centerY, symbolSize, contrastColor(accent));
-  }
-
   function drawFullFrame(copy, accent) {
     drawMedia(0, 0, WIDTH, HEIGHT, accent);
     context.fillStyle = "rgba(8, 10, 14, 0.58)";
@@ -533,7 +512,15 @@
     drawMedia(0, 0, WIDTH, HEIGHT, accent);
     context.fillStyle = "rgba(10, 12, 16, 0.68)";
     context.fillRect(0, 0, WIDTH, HEIGHT);
-    drawBrand(64, 28, "#f3e9c4", 108);
+    if (transparentWordmark.complete && transparentWordmark.naturalWidth > 0) {
+      context.drawImage(transparentWordmark, 46, 12, 230, 98);
+    } else {
+      drawBrand(55, 25, "#f3e9c4", 62);
+    }
+    drawSingleLine("GET OUT THERE", {
+      x: 980, y: 63, maxWidth: 250, startSize: 28, minSize: 18,
+      family: FONT_INTERFACE, color: "#fa622e", align: "right"
+    });
 
     const panelX = 76;
     const panelY = 250;
@@ -544,19 +531,24 @@
     context.fillStyle = accent;
     context.fillRect(panelX, panelY, panelWidth, 24);
 
-    context.fillStyle = "#2f3035";
-    setFont(27, 800, FONT_INTERFACE);
-    context.textAlign = "left";
-    context.textBaseline = "top";
-    context.fillText(copy.kicker.toUpperCase(), panelX + 54, panelY + 76);
+    drawSingleLine(copy.kicker.toUpperCase(), {
+      x: panelX + 54, y: panelY + 76, maxWidth: panelWidth - 108,
+      startSize: 27, minSize: 18, color: "#2f3035", baseline: "top"
+    });
 
+    // Reserve enough room for the whole note before sizing the headline.
+    // This keeps longer event details clear of the raised footer crest.
+    const noteBottom = panelY + panelHeight - 178;
+    const minNote = fittedLines(copy.note, panelWidth - 116, 5, 22, 22, 600, FONT_READING, Infinity, 1.25);
+    const noteMinHeight = minNote.lines.length * minNote.size * 1.25;
     let nextY = drawFittedText(copy.title, {
       x: panelX + 54,
       y: panelY + 166,
       maxWidth: panelWidth - 108,
       maxLines: 4,
+      maxHeight: Math.max(24, noteBottom - (panelY + 166) - 34 - noteMinHeight),
       startSize: 104,
-      minSize: 62,
+      minSize: 24,
       lineHeight: 0.96,
       color: "#2f3035"
     });
@@ -566,7 +558,7 @@
       y: nextY,
       maxWidth: panelWidth - 116,
       maxLines: 5,
-      maxHeight: Math.max(72, panelY + panelHeight - 140 - nextY),
+      maxHeight: Math.max(0, noteBottom - nextY),
       startSize: scaledSubheaderSize(31, copy),
       minSize: 22,
       lineHeight: 1.25,
@@ -574,13 +566,22 @@
       color: "#2f3035"
     });
 
-    drawFooterBar(copy, accent, {
-      x: panelX,
-      y: panelY + panelHeight - 112,
-      width: panelWidth,
-      height: 112,
-      paddingX: 62
+    // Echo the Full Frame's tight raised crest while keeping the date clear.
+    const footerY = panelY + panelHeight - 112;
+    const gemX = panelX + panelWidth - 110;
+    context.fillStyle = accent;
+    context.fillRect(panelX, footerY, panelWidth, 112);
+    context.beginPath();
+    context.moveTo(gemX - 56, footerY);
+    context.lineTo(gemX, footerY - 46);
+    context.lineTo(gemX + 56, footerY);
+    context.closePath();
+    context.fill();
+    drawSingleLine(copy.details.toUpperCase(), {
+      x: panelX + 62, y: footerY + 56, maxWidth: gemX - 90 - (panelX + 62),
+      startSize: 28, minSize: 18, color: contrastColor(accent)
     });
+    drawSymbol(studio.symbol, gemX, footerY + 29, 120, contrastColor(accent));
 
     context.fillStyle = "#f3e9c4";
     setFont(21, 700, FONT_INTERFACE);
