@@ -7,6 +7,7 @@
   const FONT_INTERFACE = '"VT323", monospace';
   const BRAND_MARK_URL = "./assets/brand/VQ-logo-flyer.svg?v=20260925-v1";
   const BRAND_WORDMARK_URL = "./assets/brand/vibe-quest-sept23.svg?v=20260925-v3";
+  const TRANSPARENT_WORDMARK_URL = "./assets/brand/vibe-quest-wordmark-transparent.svg?v=20261208-v1";
   const QUEST_MARK_URL = "./assets/brand/vibe-marks-sept25.svg?v=20260925-v2";
   const QUEST_MARKS = {
     "mark-1": { x: 20.08, width: 245.06 },
@@ -53,6 +54,8 @@
   brandMark.decoding = "async";
   const brandWordmark = new Image();
   brandWordmark.decoding = "async";
+  const transparentWordmark = new Image();
+  transparentWordmark.decoding = "async";
   const questMarks = new Image();
   questMarks.decoding = "async";
 
@@ -395,14 +398,20 @@
     context.fillStyle = "rgba(8, 10, 14, 0.58)";
     context.fillRect(0, 0, WIDTH, HEIGHT);
     context.fillStyle = accent;
-    context.fillRect(0, 0, 22, HEIGHT);
-    drawBrand(72, 60, "#f3e9c4", 96);
-
-    context.fillStyle = accent;
-    setFont(28, 800, FONT_INTERFACE);
-    context.textAlign = "left";
-    context.textBaseline = "top";
-    context.fillText(copy.kicker.toUpperCase(), 72, 650);
+    context.fillRect(0, 0, 16, HEIGHT);
+    if (transparentWordmark.complete && transparentWordmark.naturalWidth > 0) {
+      context.drawImage(transparentWordmark, 46, 12, 230, 98);
+    } else {
+      drawBrand(55, 25, "#f3e9c4", 62);
+    }
+    drawSingleLine("GET OUT THERE", {
+      x: 980, y: 63, maxWidth: 250, startSize: 28, minSize: 18,
+      family: FONT_INTERFACE, color: "#fa622e", align: "right"
+    });
+    drawSingleLine(copy.kicker.toUpperCase(), {
+      x: 72, y: 650, maxWidth: 900, startSize: 28, minSize: 18,
+      color: readableAccent(accent), baseline: "top"
+    });
 
     let nextY = drawFittedText(copy.title, {
       x: 72,
@@ -410,7 +419,7 @@
       maxWidth: 900,
       maxLines: 3,
       startSize: 112,
-      minSize: 70,
+      minSize: 24,
       lineHeight: 0.98,
       color: "#f3e9c4"
     });
@@ -420,7 +429,7 @@
       y: nextY,
       maxWidth: 900,
       maxLines: 5,
-      maxHeight: Math.max(72, HEIGHT - 158 - nextY),
+      maxHeight: Math.max(0, 1130 - nextY),
       startSize: scaledSubheaderSize(34, copy),
       minSize: 22,
       lineHeight: 1.2,
@@ -428,13 +437,20 @@
       color: "#f3e9c4"
     });
 
-    drawFooterBar(copy, accent, {
-      x: 0,
-      y: HEIGHT - 122,
-      width: WIDTH,
-      height: 122,
-      paddingX: 72
+    // Raise a point of the bottom color band behind the selected quest gem.
+    context.fillStyle = accent;
+    context.fillRect(0, 1234, WIDTH, HEIGHT - 1234);
+    context.beginPath();
+    context.moveTo(878, 1234);
+    context.lineTo(970, 1144);
+    context.lineTo(1062, 1234);
+    context.closePath();
+    context.fill();
+    drawSingleLine(copy.details.toUpperCase(), {
+      x: 72, y: 1295, maxWidth: 795, startSize: 28, minSize: 18,
+      color: contrastColor(accent)
     });
+    drawSymbol(studio.symbol, 970, 1250, 150, contrastColor(accent));
   }
 
   function drawSplitFrame(copy, accent) {
@@ -751,9 +767,11 @@
   window.vvFlyerStudio = { render };
   brandMark.addEventListener("load", render);
   brandWordmark.addEventListener("load", render);
+  transparentWordmark.addEventListener("load", render);
   questMarks.addEventListener("load", render);
   brandMark.src = BRAND_MARK_URL;
   brandWordmark.src = BRAND_WORDMARK_URL;
+  transparentWordmark.src = TRANSPARENT_WORDMARK_URL;
   questMarks.src = QUEST_MARK_URL;
   updateNoteCount();
   updateSubheaderSizeOutput();
