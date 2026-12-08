@@ -441,9 +441,9 @@
     context.fillStyle = accent;
     context.fillRect(0, 1234, WIDTH, HEIGHT - 1234);
     context.beginPath();
-    context.moveTo(888, 1234);
-    context.lineTo(970, 1173);
-    context.lineTo(1052, 1234);
+    context.moveTo(914, 1234);
+    context.lineTo(970, 1188);
+    context.lineTo(1026, 1234);
     context.closePath();
     context.fill();
     drawSingleLine(copy.details.toUpperCase(), {
