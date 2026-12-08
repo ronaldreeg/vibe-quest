@@ -341,7 +341,7 @@
     context.fillStyle = accent;
     context.fillRect(0, HEIGHT - 112, WIDTH, 112);
     context.fillStyle = accent.toLowerCase() === COLORS.yellow ? COLORS.orange : contrastColor(accent);
-    setFont(30, 500, "Arial, sans-serif");
+    setFont(36, 700, FONT_INTERFACE);
     context.textAlign = "left";
     context.textBaseline = "middle";
     context.fillText("GET OUT THERE", 58, HEIGHT - 55);
