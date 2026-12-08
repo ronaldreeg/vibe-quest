@@ -441,16 +441,16 @@
     context.fillStyle = accent;
     context.fillRect(0, 1234, WIDTH, HEIGHT - 1234);
     context.beginPath();
-    context.moveTo(878, 1234);
-    context.lineTo(970, 1144);
-    context.lineTo(1062, 1234);
+    context.moveTo(888, 1234);
+    context.lineTo(970, 1173);
+    context.lineTo(1052, 1234);
     context.closePath();
     context.fill();
     drawSingleLine(copy.details.toUpperCase(), {
       x: 72, y: 1295, maxWidth: 795, startSize: 28, minSize: 18,
       color: contrastColor(accent)
     });
-    drawSymbol(studio.symbol, 970, 1250, 150, contrastColor(accent));
+    drawSymbol(studio.symbol, 970, 1263, 120, contrastColor(accent));
   }
 
   function drawSplitFrame(copy, accent) {
