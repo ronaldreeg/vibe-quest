@@ -12,6 +12,7 @@
   const FONT_READING = '"Faculty Glyphic", Georgia, serif';
   const FONT_INTERFACE = '"VT323", monospace';
   const BRAND_MARK_URL = "./assets/brand/VQ-logo-flyer.svg?v=20260925-v1";
+  const WORDMARK_URL = "./assets/brand/vibe-quest-wordmark-transparent.svg?v=20261208-v1";
   const QUEST_MARK_URL = "./assets/brand/vibe-marks-sept25.svg?v=20260925-v2";
   const QUEST_MARKS = [
     { x: 20.08, width: 245.06 },
@@ -77,12 +78,15 @@
 
   const brandMark = new Image();
   brandMark.decoding = "async";
+  const wordmark = new Image();
+  wordmark.decoding = "async";
   const questMarks = new Image();
   questMarks.decoding = "async";
   const studio = {
     workshopMode: "flyer",
     layout: "list",
     accent: COLORS.yellow,
+    gem: 0,
     points: DEFAULT_POINTS.map((point) => ({ ...point })),
     photo: null,
     photoUrl: "",
@@ -251,17 +255,21 @@
     drawBackground(0.72);
     context.fillStyle = accent;
     context.fillRect(0, 0, 22, HEIGHT);
-    drawBrand(58, 28, 148);
-    drawSingleLine("VIBETINERARY", 252, 75, 740, 28, 19, accent);
-    drawSingleLine(`${copy.points.length} POINT${copy.points.length === 1 ? "" : "S"} / ONE GOOD DAY`, 252, 112, 740, 22, 16, COLORS.cream);
+    drawSingleLine("VIBETINERARY", 66, 60, 620, 28, 19, accent);
+    drawSingleLine(`${copy.points.length} POINT${copy.points.length === 1 ? "" : "S"} / ONE GOOD DAY`, 66, 97, 620, 22, 16, COLORS.cream);
+    if (wordmark.complete && wordmark.naturalWidth > 0) {
+      context.drawImage(wordmark, 818, 35, 200, 85);
+    } else {
+      drawBrand(826, 48, 52);
+    }
 
     const titleEnd = drawText(copy.title, {
       x: 64,
-      y: 220,
+      y: 186,
       maxWidth: 930,
       maxLines: 2,
       startSize: 92,
-      minSize: 62,
+      minSize: 20,
       lineHeight: 0.98,
       weight: 700,
       family: FONT_READING,
@@ -273,15 +281,15 @@
       maxWidth: 870,
       maxLines: 3,
       startSize: 28,
-      minSize: 22,
+      minSize: 14,
       lineHeight: 1.2,
       weight: 600,
       family: FONT_READING,
       color: rgba(COLORS.cream, 0.82)
     });
 
-    const startY = Math.max(495, introEnd + 44);
-    const endY = 1190;
+    const startY = Math.max(469, introEnd + 44);
+    const endY = 1158;
     const rowHeight = Math.min(142, (endY - startY) / copy.points.length);
     context.strokeStyle = rgba(COLORS.cream, 0.22);
     context.lineWidth = 2;
@@ -299,13 +307,14 @@
       drawSingleLine(String(index + 1).padStart(2, "0"), 64 + numberSize / 2, rowY + 25, numberSize, 30, 22, contrastColor(accent), "center");
 
       const textX = 64 + numberSize + 28;
+      const noteOffset = Math.min(59, Math.max(43, rowHeight - 54));
       drawText(point.name, {
         x: textX,
         y: rowY + 13,
         maxWidth: 1016 - textX,
         maxLines: 1,
-        startSize: 38,
-        minSize: 27,
+        startSize: Math.min(38, noteOffset - 17),
+        minSize: 12,
         lineHeight: 1,
         weight: 700,
         family: FONT_READING,
@@ -313,11 +322,11 @@
       });
       drawText(point.note, {
         x: textX,
-        y: rowY + 59,
+        y: rowY + noteOffset,
         maxWidth: 1016 - textX,
-        maxLines: rowHeight < 125 ? 1 : 2,
-        startSize: 23,
-        minSize: 18,
+        maxLines: 2,
+        startSize: Math.min(23, (rowHeight - noteOffset - 4) / 2 / 1.16),
+        minSize: 14,
         lineHeight: 1.16,
         weight: 500,
         family: FONT_READING,
@@ -331,7 +340,12 @@
     context.stroke();
     context.fillStyle = accent;
     context.fillRect(0, HEIGHT - 112, WIDTH, 112);
-    drawSingleLine("CHOOSE A VIBE. BEGIN THE QUEST.", 64, HEIGHT - 78, 952, 26, 18, contrastColor(accent));
+    context.fillStyle = accent.toLowerCase() === COLORS.yellow ? COLORS.orange : contrastColor(accent);
+    setFont(30, 500, "Arial, sans-serif");
+    context.textAlign = "left";
+    context.textBaseline = "middle";
+    context.fillText("GET OUT THERE", 58, HEIGHT - 55);
+    drawQuestGem(studio.gem, 1000, HEIGHT - 112, 112);
   }
 
   function regularPolygonPoints(count, centerX = 540, centerY = 690, radius = 232) {
@@ -834,6 +848,13 @@
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
+    view.querySelectorAll("[data-vibetinerary-gem]").forEach((button) => {
+      const active = Number(button.dataset.vibetineraryGem) === studio.gem;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    const gemOptions = view.querySelector("[data-vibetinerary-gem-options]");
+    if (gemOptions) gemOptions.hidden = isTreasureMap;
     if (backgroundLabel) {
       backgroundLabel.textContent = isTreasureMap
         ? "Treasure map background (optional)"
@@ -923,6 +944,7 @@
     clearPhoto();
     studio.layout = "list";
     studio.accent = COLORS.yellow;
+    studio.gem = 0;
     studio.points = DEFAULT_POINTS.map((point) => ({ ...point }));
     renderPointEditors();
     updateControlState();
@@ -972,7 +994,7 @@
   });
 
   view.addEventListener("click", (event) => {
-    const target = event.target.closest("[data-workshop-mode], [data-vibetinerary-layout], [data-vibetinerary-accent], [data-vibetinerary-action], [data-vibetinerary-remove]");
+    const target = event.target.closest("[data-workshop-mode], [data-vibetinerary-layout], [data-vibetinerary-accent], [data-vibetinerary-gem], [data-vibetinerary-action], [data-vibetinerary-remove]");
     if (!target) return;
     if (target.dataset.workshopMode) {
       setWorkshopMode(target.dataset.workshopMode);
@@ -980,6 +1002,7 @@
     }
     if (target.dataset.vibetineraryLayout) studio.layout = target.dataset.vibetineraryLayout;
     if (target.dataset.vibetineraryAccent) studio.accent = target.dataset.vibetineraryAccent;
+    if (target.dataset.vibetineraryGem !== undefined) studio.gem = Number(target.dataset.vibetineraryGem);
     if (target.dataset.vibetineraryAction === "add" && studio.points.length < MAX_POINTS) {
       studio.points.push({ name: `New point ${studio.points.length + 1}`, note: "Add a small reason to stop here." });
       renderPointEditors();
@@ -1018,6 +1041,8 @@
   });
   brandMark.addEventListener("load", render);
   brandMark.src = BRAND_MARK_URL;
+  wordmark.addEventListener("load", render);
+  wordmark.src = WORDMARK_URL;
   questMarks.addEventListener("load", render);
   questMarks.src = QUEST_MARK_URL;
   renderPointEditors();
