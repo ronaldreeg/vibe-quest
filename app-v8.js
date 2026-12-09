@@ -2693,6 +2693,31 @@ function markerIcon(adventure, sharedSpotCount = 1) {
   });
 }
 
+function positionMapTooltip(tooltip) {
+  const element = tooltip.getElement();
+  if (!element) return;
+  const mapBounds = map.getContainer().getBoundingClientRect();
+  element.style.maxWidth = `${Math.max(1, Math.min(260, mapBounds.width - 16))}px`;
+  element.style.marginLeft = "0px";
+  element.style.setProperty("--vv-tooltip-shift", "0px");
+
+  // Flip tooltips at the top edge, then keep their boxes inside the map.
+  tooltip.options.direction = "top";
+  tooltip.options.offset = L.point(0, -12);
+  tooltip.update();
+  if (element.getBoundingClientRect().top < mapBounds.top + 8) {
+    tooltip.options.direction = "bottom";
+    tooltip.options.offset = L.point(0, 12);
+    tooltip.update();
+  }
+  const bounds = element.getBoundingClientRect();
+  const shift = bounds.left < mapBounds.left + 8
+    ? mapBounds.left + 8 - bounds.left
+    : Math.min(0, mapBounds.right - 8 - bounds.right);
+  element.style.marginLeft = `${shift}px`;
+  element.style.setProperty("--vv-tooltip-shift", `${shift}px`);
+}
+
 function renderMap(markerAdventures, visibleAdventures = markerAdventures) {
   if (els.legendCount) {
     els.legendCount.textContent = `${visibleAdventures.length} ${visibleAdventures.length === 1 ? "activity" : "activities"}`;
@@ -2732,6 +2757,7 @@ function renderMap(markerAdventures, visibleAdventures = markerAdventures) {
         offset: [0, -12],
         opacity: 1
       });
+    marker.on("tooltipopen", (event) => positionMapTooltip(event.tooltip));
     marker.on("click", () => openDetail(adventure.id));
     marker.vvAdventureId = adventure.id;
     marker.vvSourceLatLng = [adventure.lat, adventure.lng];

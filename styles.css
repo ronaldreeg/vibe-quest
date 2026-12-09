@@ -941,8 +941,10 @@ textarea:focus {
 }
 
 #realMap .leaflet-tooltip.vv-map-tooltip {
-  max-width: 220px;
-  padding: 7px 9px;
+  box-sizing: border-box;
+  width: 260px;
+  max-width: calc(100vw - 24px);
+  padding: 9px 11px;
   border: 1px solid var(--text);
   border-radius: 0;
   background: var(--panel-solid);
@@ -950,12 +952,22 @@ textarea:focus {
   color: var(--text);
   font-size: 0.78rem;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.35;
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 #realMap .leaflet-tooltip-top.vv-map-tooltip::before {
   border-top-color: var(--text);
+}
+
+#realMap .leaflet-tooltip-bottom.vv-map-tooltip::before {
+  border-bottom-color: var(--text);
+}
+
+#realMap .leaflet-tooltip-top.vv-map-tooltip::before,
+#realMap .leaflet-tooltip-bottom.vv-map-tooltip::before {
+  left: clamp(6px, calc(50% - var(--vv-tooltip-shift, 0px)), calc(100% - 6px));
 }
 
 .filter-bar {
