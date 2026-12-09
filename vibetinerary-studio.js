@@ -99,12 +99,34 @@
     return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
   }
 
+  function blendColors(foreground, background, amount) {
+    const front = Number.parseInt(foreground.slice(1), 16);
+    const back = Number.parseInt(background.slice(1), 16);
+    const channel = (shift) => Math.round(((front >> shift) & 255) * amount + ((back >> shift) & 255) * (1 - amount));
+    return `#${[16, 8, 0].map((shift) => channel(shift).toString(16).padStart(2, "0")).join("")}`;
+  }
+
   function contrastColor(hex) {
-    const value = Number.parseInt(String(hex).replace("#", "").padEnd(6, "0").slice(0, 6), 16);
-    const red = (value >> 16) & 255;
-    const green = (value >> 8) & 255;
-    const blue = value & 255;
-    return (red * 299 + green * 587 + blue * 114) / 1000 > 150 ? COLORS.charcoal : COLORS.cream;
+    function luminance(color) {
+      const value = Number.parseInt(String(color).replace("#", "").padEnd(6, "0").slice(0, 6), 16);
+      const linear = (channel) => {
+        const normalized = channel / 255;
+        return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * linear((value >> 16) & 255)
+        + 0.7152 * linear((value >> 8) & 255)
+        + 0.0722 * linear(value & 255);
+    }
+    const background = luminance(hex);
+    const contrast = (foreground) => {
+      const value = luminance(foreground);
+      return (Math.max(background, value) + 0.05) / (Math.min(background, value) + 0.05);
+    };
+    const brandColor = contrast(COLORS.charcoalDeep) >= contrast(COLORS.cream) ? COLORS.charcoalDeep : COLORS.cream;
+    if (contrast(brandColor) >= 4.5) return brandColor;
+    const darker = "#17191c";
+    const lighter = "#ffffff";
+    return contrast(darker) >= contrast(lighter) ? darker : lighter;
   }
 
   function setFont(size, weight = 700, family = FONT_READING) {
@@ -302,9 +324,10 @@
       context.lineTo(1016, rowY);
       context.stroke();
 
-      context.fillStyle = index % 2 === 0 ? accent : rgba(accent, 0.72);
+      const numberColor = index % 2 === 0 ? accent : blendColors(accent, COLORS.charcoal, 0.72);
+      context.fillStyle = numberColor;
       context.fillRect(64, rowY + 12, numberSize, numberSize);
-      drawSingleLine(String(index + 1).padStart(2, "0"), 64 + numberSize / 2, rowY + 25, numberSize, 30, 22, contrastColor(accent), "center");
+      drawSingleLine(String(index + 1).padStart(2, "0"), 64 + numberSize / 2, rowY + 25, numberSize, 30, 22, contrastColor(numberColor), "center");
 
       const textX = 64 + numberSize + 28;
       const noteOffset = Math.min(59, Math.max(43, rowHeight - 54));

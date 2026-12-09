@@ -135,12 +135,20 @@
   }
 
   function contrastColor(hex) {
-    const value = String(hex).replace("#", "").padEnd(6, "0").slice(0, 6);
-    const number = Number.parseInt(value, 16);
-    const red = (number >> 16) & 255;
-    const green = (number >> 8) & 255;
-    const blue = number & 255;
-    return (red * 299 + green * 587 + blue * 114) / 1000 > 150 ? "#2f3035" : "#f3e9c4";
+    const luminance = (color) => {
+      const value = Number.parseInt(String(color).replace("#", ""), 16);
+      return [(value >> 16) & 255, (value >> 8) & 255, value & 255].reduce((sum, channel, index) => {
+        const srgb = channel / 255;
+        const linear = srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+        return sum + linear * [0.2126, 0.7152, 0.0722][index];
+      }, 0);
+    };
+    const background = luminance(hex);
+    const contrast = (color) => {
+      const foreground = luminance(color);
+      return (Math.max(background, foreground) + 0.05) / (Math.min(background, foreground) + 0.05);
+    };
+    return contrast("#252629") >= contrast("#f3e9c4") ? "#252629" : "#f3e9c4";
   }
 
   // Dark accent swatches need a lighter tint to stay legible on charcoal.
@@ -473,6 +481,17 @@
     context.closePath();
     context.fillStyle = accent;
     context.fill();
+    if (contrastColor(accent) === "#252629") {
+      // A dark inset keeps the warm gem colors distinct from bright pennants.
+      context.beginPath();
+      context.moveTo(540, 19);
+      context.lineTo(628, 107);
+      context.lineTo(540, 195);
+      context.lineTo(452, 107);
+      context.closePath();
+      context.fillStyle = "#2f3035";
+      context.fill();
+    }
     drawSymbol(studio.symbol, 540, 107, 156, "#f8d23d");
 
     drawSingleLine(copy.kicker.toUpperCase(), {
