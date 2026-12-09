@@ -583,11 +583,6 @@
     });
     drawSymbol(studio.symbol, gemX, footerY + 29, 120, contrastColor(accent));
 
-    context.fillStyle = "#f3e9c4";
-    setFont(21, 700, FONT_INTERFACE);
-    context.textAlign = "left";
-    context.textBaseline = "bottom";
-    context.fillText("CHOOSE A VIBE. BEGIN THE QUEST.", 76, HEIGHT - 62);
   }
 
   function render() {
