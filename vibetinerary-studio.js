@@ -338,14 +338,26 @@
     context.moveTo(64, startY + rowHeight * copy.points.length);
     context.lineTo(1016, startY + rowHeight * copy.points.length);
     context.stroke();
+    const footerY = HEIGHT - 112;
+    const gemX = 1000;
     context.fillStyle = accent;
-    context.fillRect(0, HEIGHT - 112, WIDTH, 112);
+    // Cut the gem's lower diamond into the bar, revealing the real background.
+    context.beginPath();
+    context.moveTo(0, footerY);
+    context.lineTo(gemX - 76, footerY);
+    context.lineTo(gemX, footerY + 82);
+    context.lineTo(gemX + 76, footerY);
+    context.lineTo(WIDTH, footerY);
+    context.lineTo(WIDTH, HEIGHT);
+    context.lineTo(0, HEIGHT);
+    context.closePath();
+    context.fill();
     context.fillStyle = accent.toLowerCase() === COLORS.yellow ? COLORS.orange : contrastColor(accent);
     setFont(36, 700, FONT_INTERFACE);
     context.textAlign = "left";
     context.textBaseline = "middle";
     context.fillText("GET OUT THERE", 58, HEIGHT - 55);
-    drawQuestGem(studio.gem, 1000, HEIGHT - 112, 112);
+    drawQuestGem(studio.gem, gemX, footerY, 112);
   }
 
   function regularPolygonPoints(count, centerX = 540, centerY = 690, radius = 232) {

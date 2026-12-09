@@ -359,6 +359,23 @@
     context.restore();
   }
 
+  function drawCutoutBand(x, y, width, height, color, gemX, gemY) {
+    // Leave the underlying artwork visible within the gem's diamond.
+    const radius = 72;
+    context.save();
+    context.beginPath();
+    context.rect(x, y, width, height);
+    context.moveTo(gemX, gemY - radius);
+    context.lineTo(gemX + radius, gemY);
+    context.lineTo(gemX, gemY + radius);
+    context.lineTo(gemX - radius, gemY);
+    context.closePath();
+    context.clip("evenodd");
+    context.fillStyle = color;
+    context.fillRect(x, y, width, height);
+    context.restore();
+  }
+
   function drawBrand(x, y, color, markSize) {
     context.textBaseline = "top";
     context.textAlign = "left";
@@ -416,15 +433,7 @@
       color: "#f3e9c4"
     });
 
-    // Raise a point of the bottom color band behind the selected quest gem.
-    context.fillStyle = accent;
-    context.fillRect(0, 1234, WIDTH, HEIGHT - 1234);
-    context.beginPath();
-    context.moveTo(914, 1234);
-    context.lineTo(970, 1188);
-    context.lineTo(1026, 1234);
-    context.closePath();
-    context.fill();
+    drawCutoutBand(0, 1234, WIDTH, HEIGHT - 1234, accent, 970, 1263);
     drawSingleLine(copy.details.toUpperCase(), {
       x: 72, y: 1295, maxWidth: 795, startSize: 28, minSize: 18,
       color: contrastColor(accent)
@@ -537,7 +546,6 @@
     });
 
     // Reserve enough room for the whole note before sizing the headline.
-    // This keeps longer event details clear of the raised footer crest.
     const noteBottom = panelY + panelHeight - 178;
     const minNote = fittedLines(copy.note, panelWidth - 116, 5, 22, 22, 600, FONT_READING, Infinity, 1.25);
     const noteMinHeight = minNote.lines.length * minNote.size * 1.25;
@@ -566,17 +574,9 @@
       color: "#2f3035"
     });
 
-    // Echo the Full Frame's tight raised crest while keeping the date clear.
     const footerY = panelY + panelHeight - 112;
     const gemX = panelX + panelWidth - 110;
-    context.fillStyle = accent;
-    context.fillRect(panelX, footerY, panelWidth, 112);
-    context.beginPath();
-    context.moveTo(gemX - 56, footerY);
-    context.lineTo(gemX, footerY - 46);
-    context.lineTo(gemX + 56, footerY);
-    context.closePath();
-    context.fill();
+    drawCutoutBand(panelX, footerY, panelWidth, 112, accent, gemX, footerY + 29);
     drawSingleLine(copy.details.toUpperCase(), {
       x: panelX + 62, y: footerY + 56, maxWidth: gemX - 90 - (panelX + 62),
       startSize: 28, minSize: 18, color: contrastColor(accent)
