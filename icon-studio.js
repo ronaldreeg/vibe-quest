@@ -107,17 +107,17 @@
     'o yd90 o yd90 o o o o o o o yd90 o yd90 o yd90',
     'yd90 o yd90 o c c c c c c c o yd90 o yd90 o',
     'o yd90 o c c c c c c c c c o yd90 o y',
-    'y o o c c c c c c c c c o o d o',
+    'y o o c c c c c c c c c o o yd180 o',
     'o yd0 o c d d c c c d d c o yd270 o y',
-    'y o o c c c c c c c c c o o d o',
+    'y o o c c c c c c c c c o o yd180 o',
     'o yd0 o c c c c d c c c c o yd270 o y',
-    'y o o c c c c d c c c c o o d o',
+    'y o o c c c c d c c c c o o yd180 o',
     'o yd0 y o d c c c c c c d y yd270 o y',
-    'y o d o c d c c c c d c o o d o',
+    'y o d o c d c c c c d c o o yd180 o',
     'o d o o c d d d d d d c o d o y',
     'y o oy270 y o c c c c c c o y oy0 d o',
-    'o d o oy90 o o c c c c o o oy180 d o y',
-    'y o d o d o d o d o d o d o d o'
+    'o d o oy90 d o c c c c o d oy180 d o y',
+    'y o yd180 o yd180 o yd180 o yd180 o yd180 o yd180 o yd180 o'
   ].map(row => row.split(' '));
   function pixelsFromTemplate(name, size) {
     if (name === 'mushroom') {
