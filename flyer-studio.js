@@ -454,7 +454,6 @@
     context.fillRect(0, 0, WIDTH, HEIGHT);
     drawMedia(0, 118, WIDTH, 590, accent);
     context.fillStyle = accent;
-    context.fillRect(0, 108, WIDTH, 10);
     context.fillRect(0, 708, WIDTH, 12);
 
     // The horizontal logo includes padding and a matching charcoal background.
@@ -473,23 +472,35 @@
       family: FONT_INTERFACE, color: "#fa622e", align: "right"
     });
 
-    // A small accent-colored pennant joins the selected gem to the photo.
-    context.beginPath();
-    context.moveTo(426, 108);
-    context.lineTo(654, 108);
-    context.lineTo(540, 205);
-    context.closePath();
-    context.fillStyle = accent;
-    context.fill();
     if (contrastColor(accent) === "#252629") {
-      // A dark inset keeps the warm gem colors distinct from bright pennants.
+      // A single stroke gives the bright inset an even border all the way around.
+      // The two arms use the same 45-degree slope and meet below the gem center.
       context.beginPath();
-      context.moveTo(540, 19);
-      context.lineTo(628, 107);
-      context.lineTo(540, 195);
-      context.lineTo(452, 107);
+      context.moveTo(453, 113);
+      context.lineTo(540, 200);
+      context.lineTo(627, 113);
       context.closePath();
       context.fillStyle = "#2f3035";
+      context.fill();
+      context.beginPath();
+      context.moveTo(0, 113);
+      context.lineTo(453, 113);
+      context.lineTo(540, 200);
+      context.lineTo(627, 113);
+      context.lineTo(WIDTH, 113);
+      context.lineWidth = 10;
+      context.lineJoin = "miter";
+      context.strokeStyle = accent;
+      context.stroke();
+    } else {
+      // Keep the original filled pennant for the darker accent colors.
+      context.fillStyle = accent;
+      context.fillRect(0, 108, WIDTH, 10);
+      context.beginPath();
+      context.moveTo(426, 108);
+      context.lineTo(654, 108);
+      context.lineTo(540, 205);
+      context.closePath();
       context.fill();
     }
     drawSymbol(studio.symbol, 540, 107, 156, "#f8d23d");
