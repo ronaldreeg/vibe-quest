@@ -35,7 +35,7 @@
   const C = { o: '#fa622e', a: '#f6a938', y: '#f8d23d', c: '#f3e9c4', t: '#0f8fb1', d: '#2f3035', p: '#f45077', v: '#9da962' };
   const patterns = {
     spark: ['................','................','.......yy.......','.......yy.......','......yyyy......','......yyyy......','.....yyyyyy.....','..yyyyyyyyyyyy..','..yyyyyyyyyyyy..','.....yyyyyy.....','......yyyy......','......yyyy......','.......yy.......','.......yy.......','................','................'],
-    mushroom: ['................','.....oooooo.....','...oooooooooo...','..oooccoooccoo..','.ooooccoooccooo.','.oooooooooooooo.','.oooccooooocooo.','.oooccooooocooo.','..oooooooooooo..','....cccccccc....','.....cccccc.....','.....ccddcc.....','.....cccccc.....','....cccccccc....','................','................'],
+    mushroom: ['................','.....oooooo.....','...oooooooooo...','..oooccoooccoo..','.ooooccoooccooo.','.oooooooooooooo.','.oooccooooocooo.','.oooccooooocooo.','..oooooooooooo..','....cccccccc....','.....cccccc.....','.....cc..cc.....','.....cccccc.....','....cccccccc....','................','................'],
     blank: Array(16).fill('................')
   };
   const state = { destination: 'badge', photoBackground: '#2f3035', size: 16, pixels: [], color: C.o, shape: 'square', rotation: 0, stampSize: '1x1', tool: 'pencil', history: [], image: null, pointer: false, lastPoint: null, cursorX: 7, cursorY: 7, keyboard: false, hover: null, uploadRequest: 0 };
@@ -120,6 +120,21 @@
     'y o d o d o d o d o d o d o d o'
   ].map(row => row.split(' '));
   function pixelsFromTemplate(name, size) {
+    if (name === 'mushroom') {
+      // Each reference tile uses the studio's quarter-circle brush over a
+      // contrasting square; the open door and outer space stay transparent.
+      const span = size / 16;
+      return Array.from({ length: size * size }, (_, i) => {
+        const col = i % size, row = Math.floor(i / size);
+        const x = Math.floor(col / span), y = Math.floor(row / span);
+        const tile = patterns.mushroom[y][x];
+        if (tile === '.') return null;
+        const dx = col % span, dy = row % span;
+        if (y <= 8 && tile === 'c') return piece(C.c, 'square', 0, dx, dy, span, span);
+        const base = piece(y <= 8 ? C.c : C.o, 'square', 0, dx, dy, span, span);
+        return { ...piece(y <= 8 ? C.o : C.c, 'quarter', y <= 8 ? 270 : 0, dx, dy, span, span), under: base };
+      });
+    }
     if (name === 'spark') {
       // The orange half uses the same editable triangle brush as the studio.
       // At 32×32, each reference tile spans two cells and keeps its diagonal.
@@ -212,12 +227,12 @@
     snapshot(); state.uploadRequest++;
     state.image = null; upload.value = ''; uploadControls.hidden = true;
     // The reference uses a 16×16 layout; show it at full detail when selected.
-    const expandedSkull = name === 'skull' && state.size === 8;
-    if (expandedSkull) {
+    const expandedStarter = (name === 'skull' || name === 'mushroom') && state.size === 8;
+    if (expandedStarter) {
       state.size = 16; state.cursorX *= 2; state.cursorY *= 2; updateControls();
     }
     state.pixels = pixelsFromTemplate(name, state.size);
-    say(expandedSkull ? 'Skull design ready on the 16 × 16 grid to keep its detail.' : name === 'blank' ? 'Blank canvas ready.' : `${name === 'gem-pattern' ? 'Gem pattern' : name[0].toUpperCase() + name.slice(1)} design ready to customize.`);
+    say(expandedStarter ? `${name === 'skull' ? 'Skull' : 'Mushroom'} design ready on the 16 × 16 grid to keep its detail.` : name === 'blank' ? 'Blank canvas ready.' : `${name === 'gem-pattern' ? 'Gem pattern' : name[0].toUpperCase() + name.slice(1)} design ready to customize.`);
     render();
   }
   function resize(size) {
