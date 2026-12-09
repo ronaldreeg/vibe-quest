@@ -1859,6 +1859,39 @@ function canvasToBlob(canvas, type, quality) {
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 }
 
+function isHeicFile(file) {
+  return /^image\/(heic|heif)(-sequence)?$/i.test(String(file?.type || ""))
+    || /\.(heic|heif)$/i.test(String(file?.name || ""));
+}
+
+async function decodeHeicFile(file) {
+  try {
+    // The decoder is only downloaded when the browser cannot read a HEIC itself.
+    const { heicTo } = await import("./vendor/heic-to-1.6.7.min.js");
+    const converted = await heicTo({ blob: file, type: "image/jpeg", quality: 0.92 });
+    if (!(converted instanceof Blob) || !converted.size) throw new Error("empty-heic");
+    return converted;
+  } catch {
+    throw new Error("heic-conversion-failed");
+  }
+}
+
+function photoErrorMessage(error) {
+  if (error?.message === "image-too-large") {
+    return `That original photo is over ${MAX_UPLOAD_MEGABYTES} MB. Choose a standard photo instead of a RAW or ProRAW file.`;
+  }
+  if (error?.message === "image-too-large-after-optimization") {
+    return "We could not prepare that photo. Try a smaller photo or upload a screenshot.";
+  }
+  if (error?.message === "heic-conversion-failed") {
+    return "We could not read that HEIC photo. Try exporting it as a JPG or upload a screenshot.";
+  }
+  if (["image-type", "image-load-failed", "canvas-unavailable"].includes(error?.message)) {
+    return "We could not read that photo. Try a JPG, PNG, or WebP image.";
+  }
+  return "We could not finish that post. Check the details and try again.";
+}
+
 async function encodeCanvasPhoto(canvas, quality) {
   const webp = await canvasToBlob(canvas, "image/webp", quality);
   if (webp?.type === "image/webp" && webp.size <= MAX_STORED_PHOTO_BYTES) return webp;
@@ -1877,9 +1910,22 @@ async function optimizeImageFile(file) {
   if (!isImage) throw new Error("image-type");
   if (file.size > MAX_UPLOAD_BYTES) throw new Error("image-too-large");
 
-  const source = URL.createObjectURL(file);
+  let source = URL.createObjectURL(file);
   try {
-    const image = await loadImage(source);
+    let image;
+    try {
+      image = await loadImage(source);
+    } catch (error) {
+      if (!isHeicFile(file)) throw error;
+      const converted = await decodeHeicFile(file);
+      URL.revokeObjectURL(source);
+      source = URL.createObjectURL(converted);
+      try {
+        image = await loadImage(source);
+      } catch {
+        throw new Error("heic-conversion-failed");
+      }
+    }
     const sourceWidth = image.naturalWidth || image.width;
     const sourceHeight = image.naturalHeight || image.height;
     if (!sourceWidth || !sourceHeight) throw new Error("image-load-failed");
@@ -4827,18 +4873,46 @@ function updateLocationPrivacyUi() {
 let badgeSelectionVersion = 0;
 let pendingStudioPhotoFile = null;
 let hostPhotoPreviewUrl = "";
+let hostPhotoSelectionVersion = 0;
+let hostPhotoPreparation = null;
 
 function showHostPhotoSelection(file) {
+  const selectionVersion = ++hostPhotoSelectionVersion;
+  hostPhotoPreparation = null;
   if (hostPhotoPreviewUrl) URL.revokeObjectURL(hostPhotoPreviewUrl);
   hostPhotoPreviewUrl = "";
   const container = document.querySelector("#questPhotoSelection");
   const image = document.querySelector("#questPhotoSelectionImage");
+  const status = document.querySelector("#questPhotoStatus");
+  if (status) status.textContent = "";
   if (!container || !image) return;
   if (!(file instanceof Blob) || !file.size) {
     image.removeAttribute("src");
     container.hidden = true;
     return;
   }
+
+  if (isHeicFile(file)) {
+    image.removeAttribute("src");
+    container.hidden = true;
+    if (status) status.textContent = "Preparing your photo…";
+    const promise = optimizeImageFile(file)
+      .then((dataUrl) => ({ dataUrl }), (error) => ({ error }))
+      .then((result) => {
+        if (selectionVersion !== hostPhotoSelectionVersion) return result;
+        if (result.error) {
+          if (status) status.textContent = photoErrorMessage(result.error);
+        } else {
+          image.src = result.dataUrl;
+          container.hidden = false;
+          if (status) status.textContent = "Photo ready.";
+        }
+        return result;
+      });
+    hostPhotoPreparation = { file, promise };
+    return;
+  }
+
   hostPhotoPreviewUrl = URL.createObjectURL(file);
   image.src = hostPhotoPreviewUrl;
   container.hidden = false;
@@ -5708,7 +5782,9 @@ async function publishAdventure(event) {
   }
   const user = getCurrentUser();
   const data = new FormData(els.hostForm);
-  const selectedPhoto = pendingStudioPhotoFile || data.get("photoFile");
+  const selectedPhoto = pendingStudioPhotoFile || els.hostForm.elements.photoFile.files?.[0];
+  const selectedPhotoPreparation = hostPhotoPreparation;
+  const photoSelectionVersionAtSubmit = hostPhotoSelectionVersion;
   const submittedLinkInputs = hostLinkInputs(null, els.hostForm);
   const type = String(data.get("type") || data.get("category") || "Pop-ups & Events");
   const listingMode = LISTING_MODES.includes(String(data.get("listingMode")))
@@ -5767,7 +5843,19 @@ async function publishAdventure(event) {
       : exactCenter;
     let uploadedPhoto = "";
     if (selectedPhoto instanceof File && selectedPhoto.size) {
-      uploadedPhoto = await optimizeImageFile(selectedPhoto);
+      if (selectedPhotoPreparation?.file === selectedPhoto) {
+        const prepared = await selectedPhotoPreparation.promise;
+        if (prepared.error) throw prepared.error;
+        uploadedPhoto = prepared.dataUrl;
+      } else {
+        uploadedPhoto = await optimizeImageFile(selectedPhoto);
+      }
+    }
+    if (photoSelectionVersionAtSubmit !== hostPhotoSelectionVersion) {
+      const message = "Your photo changed while we were preparing the post. Please review it and post again.";
+      setLocationFeedback(message, "error");
+      toast(message);
+      return;
     }
     const links = normalizeHostLinks(submittedLinkInputs);
     if (state.editingAdventureId && (!existing || existing.createdBy !== user.id)) {
@@ -5878,13 +5966,7 @@ async function publishAdventure(event) {
     toast(wasEditing ? "Your post has been updated." : "Your activity is live.");
     render();
   } catch (error) {
-    const message = error?.message === "image-too-large"
-      ? `That original photo is over ${MAX_UPLOAD_MEGABYTES} MB. Choose a standard photo instead of a RAW or ProRAW file.`
-      : error?.message === "image-too-large-after-optimization"
-        ? "We still could not prepare that photo. Try taking a screenshot of it, then upload the screenshot."
-        : ["image-type", "image-load-failed", "canvas-unavailable"].includes(error?.message)
-          ? "We could not read that photo format. Try a standard JPG, HEIC, PNG, or WebP photo."
-          : "We could not finish that post. Check the details and try again.";
+    const message = photoErrorMessage(error);
     setLocationFeedback(message, "error");
     toast(message);
   } finally {

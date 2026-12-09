@@ -1,0 +1,11 @@
+heic-to 1.6.7 (CSP-compatible distribution)
+Copyright Hopper Gee and contributors
+License: LGPL-3.0-or-later; see heic-to.LICENSE and heic-to.GPL-3.0.txt.
+Source and build instructions: https://github.com/hoppergee/heic-to/tree/v1.6.7
+The decoder is an unmodified, separately loaded upstream distribution and can be
+replaced independently of Vibe Quest.
+
+This distribution contains libheif 1.23.7 and libde265, available under the
+LGPL-3.0-or-later. Their source and build instructions are available at:
+https://github.com/strukturag/libheif/tree/v1.23.7
+https://github.com/strukturag/libde265
