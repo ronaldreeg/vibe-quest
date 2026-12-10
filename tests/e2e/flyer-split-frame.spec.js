@@ -64,7 +64,7 @@ test('split frame preserves photo positioning and flyer details through export',
   await page.locator('[data-flyer-symbol="mark-3"]').click();
   expect(await canvas.evaluate(el => el.toDataURL())).not.toBe(defaultStyle);
   const alternateGem = await canvas.evaluate(el => el.toDataURL());
-  await page.locator('[data-flyer-accent="#5a2e48"]').click();
+  await page.locator('[data-flyer-accent="#f45077"]').click();
   expect(await canvas.evaluate(el => el.toDataURL())).not.toBe(alternateGem);
 
   const split = await canvas.evaluate(el => el.toDataURL());

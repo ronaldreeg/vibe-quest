@@ -69,7 +69,7 @@ test('Signal Block preserves its photo, details and gem through download', async
   }
   expect(variants.size).toBe(7);
   const beforeColor = await canvas.evaluate(el => el.toDataURL());
-  await page.locator('[data-flyer-accent="#5a2e48"]').click();
+  await page.locator('[data-flyer-accent="#f45077"]').click();
   const signal = await canvas.evaluate(el => el.toDataURL());
   expect(signal).not.toBe(beforeColor);
   for (const layout of ['full', 'split']) {

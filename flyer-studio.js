@@ -20,7 +20,7 @@
   };
   const DEFAULTS = {
     layout: "full",
-    accent: "#494726",
+    accent: "#f8d23d",
     symbol: "mark-1"
   };
 
@@ -148,7 +148,9 @@
       const foreground = luminance(color);
       return (Math.max(background, foreground) + 0.05) / (Math.min(background, foreground) + 0.05);
     };
-    return contrast("#252629") >= contrast("#f3e9c4") ? "#252629" : "#f3e9c4";
+    const preferred = contrast("#252629") >= contrast("#f3e9c4") ? "#252629" : "#f3e9c4";
+    if (contrast(preferred) >= 4.5) return preferred;
+    return contrast("#17191c") >= contrast("#ffffff") ? "#17191c" : "#ffffff";
   }
 
   // Dark accent swatches need a lighter tint to stay legible on charcoal.
@@ -472,7 +474,7 @@
       family: FONT_INTERFACE, color: "#fa622e", align: "right"
     });
 
-    if (contrastColor(accent) === "#252629") {
+    if (["#252629", "#17191c"].includes(contrastColor(accent))) {
       // A single stroke gives the bright inset an even border all the way around.
       // The two arms use the same 45-degree slope and meet below the gem center.
       context.beginPath();

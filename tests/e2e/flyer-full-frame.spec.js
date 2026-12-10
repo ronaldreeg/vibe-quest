@@ -74,7 +74,7 @@ test('full frame keeps the selected photo, copy, colors and gem through download
   expect(gemImages.size).toBe(7);
 
   const full = await canvas.evaluate(el => el.toDataURL());
-  await page.locator('[data-flyer-accent="#5a2e48"]').click();
+  await page.locator('[data-flyer-accent="#f45077"]').click();
   expect(await canvas.evaluate(el => el.toDataURL())).not.toBe(full);
   const colored = await canvas.evaluate(el => el.toDataURL());
   await page.locator('[data-flyer-layout="split"]').click();
