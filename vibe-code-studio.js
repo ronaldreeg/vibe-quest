@@ -526,7 +526,7 @@
     }
 
     drawQuestPatternRegion(0, 0, 32, 900, 0, -6, accent, patternWidth);
-    drawBrand(46, 24, 160, accent);
+    drawBrand(46, 24, 96, accent);
     fittedText(copy.title, {
       x: 66,
       y: 250,
@@ -534,7 +534,7 @@
       maxLines: 4,
       startSize: 70,
       minSize: 48,
-      lineHeight: 0.98,
+      lineHeight: 1.18,
       weight: 700,
       family: FONT_READING,
       color: COLORS.cream
