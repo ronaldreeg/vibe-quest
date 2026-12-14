@@ -464,6 +464,65 @@
     );
   }
 
+  function drawQrPixelGrid(qr, modules, layout) {
+    const qrContext = qr.getContext("2d");
+    if (!qrContext) return;
+    const count = modules.size;
+    const moduleSize = qr.width / (count + 8); // Four quiet-zone modules on each side.
+    const dark = modules.data;
+    const reserved = modules.reservedBit;
+    const original = qrContext.getImageData(0, 0, qr.width, qr.height);
+    const isEditableDark = (row, col) => {
+      const index = row * count + col;
+      return dark[index] && !reserved[index];
+    };
+
+    // Only mark joins between neighboring dark data modules. The quiet zone,
+    // light cells, and finder/timing/alignment patterns stay untouched.
+    qrContext.save();
+    qrContext.beginPath();
+    for (let row = 0; row < count; row += 1) {
+      for (let col = 0; col < count; col += 1) {
+        if (!isEditableDark(row, col)) continue;
+        const x = (col + 4) * moduleSize;
+        const y = (row + 4) * moduleSize;
+        if (col + 1 < count && isEditableDark(row, col + 1)) {
+          qrContext.moveTo(x + moduleSize, y);
+          qrContext.lineTo(x + moduleSize, y + moduleSize);
+        }
+        if (row + 1 < count && isEditableDark(row + 1, col)) {
+          qrContext.moveTo(x, y + moduleSize);
+          qrContext.lineTo(x + moduleSize, y + moduleSize);
+        }
+      }
+    }
+    qrContext.lineWidth = Math.min(1.2, moduleSize * 0.08);
+    qrContext.strokeStyle = layout === "portal"
+      ? "rgba(34, 36, 42, 0.26)"
+      : layout === "icon-field"
+        ? "rgba(243, 233, 196, 0.18)"
+        : "rgba(243, 233, 196, 0.22)";
+    qrContext.stroke();
+    qrContext.restore();
+
+    // Canvas antialiasing can spill past a seam's endpoints. Restore every
+    // quiet-zone, light and reserved pixel exactly to the encoder's output.
+    const gridded = qrContext.getImageData(0, 0, qr.width, qr.height);
+    for (let y = 0; y < qr.height; y += 1) {
+      const row = Math.floor((y - 4 * moduleSize) / moduleSize);
+      for (let x = 0; x < qr.width; x += 1) {
+        const col = Math.floor((x - 4 * moduleSize) / moduleSize);
+        const index = row * count + col;
+        if (row >= 0 && row < count && col >= 0 && col < count && dark[index] && !reserved[index]) continue;
+        const offset = (y * qr.width + x) * 4;
+        for (let channel = 0; channel < 4; channel += 1) {
+          gridded.data[offset + channel] = original.data[offset + channel];
+        }
+      }
+    }
+    qrContext.putImageData(gridded, 0, 0);
+  }
+
   function drawQrFrame(x, y, size, qr) {
     const stripeWidth = 7;
     const frameWidth = stripeWidth * RETRO_ACCENT_COLORS.length;
@@ -726,7 +785,9 @@
       return false;
     }
 
+    let modules;
     try {
+      modules = window.QRCode.create(copy.destination, { errorCorrectionLevel: "H" }).modules;
       await window.QRCode.toCanvas(qrCanvas, copy.destination, {
         errorCorrectionLevel: "H",
         margin: 4,
@@ -744,6 +805,7 @@
     }
 
     if (request !== studio.renderRequest) return false;
+    drawQrPixelGrid(qrCanvas, modules, studio.layout);
     studio.currentDestination = copy.destination;
     if (studio.layout === "portal") drawPortalLayout(copy, qrCanvas);
     else if (studio.layout === "icon-field") drawIconFieldLayout(copy, qrCanvas);
