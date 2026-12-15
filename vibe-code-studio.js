@@ -496,12 +496,10 @@
         }
       }
     }
-    qrContext.lineWidth = Math.min(1.8, moduleSize * 0.12);
+    qrContext.lineWidth = Math.min(2.4, moduleSize * 0.17);
     qrContext.strokeStyle = layout === "portal"
-      ? "rgba(34, 36, 42, 0.5)"
-      : layout === "icon-field"
-        ? "rgba(243, 233, 196, 0.42)"
-        : "rgba(243, 233, 196, 0.45)";
+      ? "rgba(34, 36, 42, 0.65)"
+      : "rgba(243, 233, 196, 0.6)";
     qrContext.stroke();
     qrContext.restore();
 
