@@ -685,6 +685,17 @@ textarea:focus {
   }
 }
 
+/* Keep the mobile strip on a simple 2D transform for Safari's image compositor. */
+@keyframes hero-icon-drift-mobile {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes hero-icon-drift-reverse-mobile {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 .map-search-panel {
   position: relative;
   z-index: 2;
@@ -3788,7 +3799,18 @@ textarea:focus {
   }
 
   .hero-icon-stream-track.is-reverse {
+    animation: none;
     transform: translate3d(-38%, 0, 0);
+  }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .hero-icon-stream-track {
+    animation-name: hero-icon-drift-mobile;
+  }
+
+  .hero-icon-stream-track.is-reverse {
+    animation-name: hero-icon-drift-reverse-mobile;
   }
 }
 
@@ -3972,12 +3994,26 @@ textarea:focus {
 
   .hero-icon-stream {
     position: relative;
-    inset: auto;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
     width: calc(100% + 68px);
     height: 112px;
     margin: -4px -34px 0;
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
     mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
+  }
+
+  .hero-icon-stream-track {
+    width: -webkit-max-content;
+    width: max-content;
+    height: 56px;
+    will-change: auto;
+  }
+
+  .hero-icon-stream img {
+    height: 56px;
   }
 
   .hero-icon-stream-track.is-reverse {
@@ -4228,6 +4264,11 @@ textarea:focus {
     width: calc(100% + 40px);
     height: 96px;
     margin: -8px -20px 0;
+  }
+
+  .hero-icon-stream-track,
+  .hero-icon-stream img {
+    height: 48px;
   }
 
   .map-hero-copy h1 {
