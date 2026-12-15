@@ -64,17 +64,13 @@
     charcoal: "#2f3035",
     charcoalDeep: "#22242a",
     cream: "#f3e9c4",
-    qrOrange: "#fa622e",
-    teal: "#174f63",
-    wine: "#642f45",
-    indigo: "#343b5e",
-    olive: "#4d5231"
+    qrOrange: "#fa622e"
   };
   const RETRO_ACCENT_COLORS = ["#fa622e", "#fc8a43", "#f6a938", "#f8d23d"];
   const DEFAULTS = {
     destinationType: "link",
     layout: "signal",
-    accent: COLORS.teal,
+    accent: "#f8d23d",
     mark: "key"
   };
   const DESTINATION_TYPES = {
@@ -221,6 +217,48 @@
     const green = (value >> 8) & 255;
     const blue = value & 255;
     return (red * 299 + green * 587 + blue * 114) / 1000 > 150 ? COLORS.charcoalDeep : COLORS.cream;
+  }
+
+  // Keep accent-colored copy legible against the Portal's cream background.
+  function accentOnCream(hex) {
+    const value = Number.parseInt(hex.slice(1), 16);
+    const base = [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+    const luminance = (rgb) => rgb.reduce((sum, channel, index) => {
+      const v = channel / 255;
+      return sum + (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][index];
+    }, 0);
+    const paper = luminance([243, 233, 196]);
+    let color = base;
+    for (let step = 0; step <= 20; step += 1) {
+      const amount = step / 20;
+      color = base.map(channel => Math.round(channel * (1 - amount)));
+      if ((paper + 0.05) / (luminance(color) + 0.05) >= 4.5) break;
+    }
+    return `rgb(${color.join(", ")})`;
+  }
+
+  // Status text uses the same accent family, lightened when needed on charcoal.
+  function accentOnCharcoal(hex) {
+    const value = Number.parseInt(hex.slice(1), 16);
+    const base = [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+    const luminance = (rgb) => rgb.reduce((sum, channel, index) => {
+      const v = channel / 255;
+      return sum + (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][index];
+    }, 0);
+    const background = luminance([47, 48, 53]);
+    let color = base;
+    for (let step = 0; step <= 20; step += 1) {
+      const amount = step / 20;
+      color = base.map((channel, i) => Math.round(channel * (1 - amount) + [243, 233, 196][i] * amount));
+      if ((luminance(color) + 0.05) / (background + 0.05) >= 4.5) break;
+    }
+    return `rgb(${color.join(", ")})`;
+  }
+
+  function qrLightColor(accent) {
+    // Exact teal has almost no red-light contrast against black. A pale tint
+    // preserves the hue while keeping printed codes legible to more scanners.
+    return accent.toLowerCase() === "#0f8fb1" ? "#9fd2e0" : accent;
   }
 
   function setFont(size, weight = 700, family = FONT_READING) {
@@ -464,7 +502,7 @@
     );
   }
 
-  function drawQrPixelGrid(qr, modules, layout) {
+  function drawQrPixelGrid(qr, modules, accent) {
     const qrContext = qr.getContext("2d");
     if (!qrContext) return;
     const count = modules.size;
@@ -497,9 +535,7 @@
       }
     }
     qrContext.lineWidth = Math.min(2.4, moduleSize * 0.17);
-    qrContext.strokeStyle = layout === "portal"
-      ? "rgba(34, 36, 42, 0.65)"
-      : "rgba(243, 233, 196, 0.6)";
+    qrContext.strokeStyle = rgba(accent, 0.5);
     qrContext.stroke();
     qrContext.restore();
 
@@ -656,7 +692,7 @@
       x: SIZE / 2,
       y: 238,
       maxWidth: 860,
-      color: accent,
+      color: accentOnCream(accent),
       align: "center"
     });
 
@@ -669,7 +705,7 @@
       minSize: 20,
       weight: 700,
       family: FONT_INTERFACE,
-      color: accent,
+      color: accentOnCream(accent),
       align: "center"
     });
     drawQuestPatternRegion(0, 900, SIZE, 180, -18);
@@ -747,7 +783,7 @@
       minSize: 20,
       weight: 700,
       family: FONT_INTERFACE,
-      color: studio.accent
+      color: accentOnCharcoal(studio.accent)
     });
   }
 
@@ -791,8 +827,10 @@
         margin: 4,
         width: 600,
         color: {
-          dark: studio.layout === "signal" ? COLORS.charcoalDeep : COLORS.qrOrange,
-          light: studio.layout === "icon-field" ? "#00000000" : COLORS.cream
+          // The accent colors the light cells and quiet zone; teal is tinted
+          // for contrast. Dark modules preserve conventional scan polarity.
+          dark: "#101114",
+          light: qrLightColor(studio.accent)
         }
       });
     } catch {
@@ -803,7 +841,7 @@
     }
 
     if (request !== studio.renderRequest) return false;
-    drawQrPixelGrid(qrCanvas, modules, studio.layout);
+    drawQrPixelGrid(qrCanvas, modules, studio.accent);
     studio.currentDestination = copy.destination;
     if (studio.layout === "portal") drawPortalLayout(copy, qrCanvas);
     else if (studio.layout === "icon-field") drawIconFieldLayout(copy, qrCanvas);
