@@ -220,7 +220,7 @@
   }
 
   // Keep accent-colored copy legible against the Portal's cream background.
-  function accentOnCream(hex) {
+  function accentOnCream(hex, minimumContrast = 4.5) {
     const value = Number.parseInt(hex.slice(1), 16);
     const base = [(value >> 16) & 255, (value >> 8) & 255, value & 255];
     const luminance = (rgb) => rgb.reduce((sum, channel, index) => {
@@ -232,9 +232,9 @@
     for (let step = 0; step <= 20; step += 1) {
       const amount = step / 20;
       color = base.map(channel => Math.round(channel * (1 - amount)));
-      if ((paper + 0.05) / (luminance(color) + 0.05) >= 4.5) break;
+      if ((paper + 0.05) / (luminance(color) + 0.05) >= minimumContrast) break;
     }
-    return `rgb(${color.join(", ")})`;
+    return `#${color.map(channel => channel.toString(16).padStart(2, "0")).join("")}`;
   }
 
   // Status text uses the same accent family, lightened when needed on charcoal.
@@ -253,12 +253,6 @@
       if ((luminance(color) + 0.05) / (background + 0.05) >= 4.5) break;
     }
     return `rgb(${color.join(", ")})`;
-  }
-
-  function qrLightColor(accent) {
-    // Exact teal has almost no red-light contrast against black. A pale tint
-    // preserves the hue while keeping printed codes legible to more scanners.
-    return accent.toLowerCase() === "#0f8fb1" ? "#9fd2e0" : accent;
   }
 
   function setFont(size, weight = 700, family = FONT_READING) {
@@ -535,7 +529,8 @@
       }
     }
     qrContext.lineWidth = Math.min(2.4, moduleSize * 0.17);
-    qrContext.strokeStyle = rgba(accent, 0.5);
+    // Dense codes need subtler seams to remain legible at small sizes.
+    qrContext.strokeStyle = rgba(accent, count >= 65 ? 0.15 : 0.5);
     qrContext.stroke();
     qrContext.restore();
 
@@ -827,10 +822,10 @@
         margin: 4,
         width: 600,
         color: {
-          // The accent colors the light cells and quiet zone; teal is tinted
-          // for contrast. Dark modules preserve conventional scan polarity.
-          dark: "#101114",
-          light: qrLightColor(studio.accent)
+          // Use the selected hue for the actual modules, darkened as needed
+          // for contrast on the light quiet zone.
+          dark: accentOnCream(studio.accent, 7),
+          light: COLORS.cream
         }
       });
     } catch {
