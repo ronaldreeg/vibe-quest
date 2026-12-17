@@ -467,35 +467,35 @@
     context.restore();
   }
 
-  function drawCodeMark(centerX, centerY, qrSize, style = "framed") {
+  function drawCodeMark(centerX, centerY, qrSize) {
     const badgeSize = Math.round(qrSize * 0.14);
-    const inset = Math.max(8, Math.round(badgeSize * 0.09));
     const x = Math.round(centerX - badgeSize / 2);
     const y = Math.round(centerY - badgeSize / 2);
+    const middleX = x + badgeSize / 2;
+    const middleY = y + badgeSize / 2;
+    const radius = badgeSize * 36 / 77;
+    // The key's diagonal artwork fits the approved mockup at this size.
+    // Other marks need a smaller square to stay inside the diamond's corners.
+    const iconSize = badgeSize * (studio.mark === "key" ? 40 : 32) / 77;
 
-    if (style === "dark") {
-      context.fillStyle = COLORS.charcoalDeep;
-      context.fillRect(x, y, badgeSize, badgeSize);
-      drawLibraryIcon(
-        studio.mark,
-        x + inset * 1.35,
-        y + inset * 1.35,
-        badgeSize - inset * 2.7,
-        badgeSize - inset * 2.7
-      );
-      return;
-    }
-
+    // Clear the code beneath the mark, then draw the approved diamond shape.
+    // The cream margin keeps the mark distinct from adjacent QR modules.
     context.fillStyle = COLORS.cream;
     context.fillRect(x, y, badgeSize, badgeSize);
     context.fillStyle = COLORS.charcoalDeep;
-    context.fillRect(x + inset, y + inset, badgeSize - inset * 2, badgeSize - inset * 2);
+    context.beginPath();
+    context.moveTo(middleX, middleY - radius);
+    context.lineTo(middleX + radius, middleY);
+    context.lineTo(middleX, middleY + radius);
+    context.lineTo(middleX - radius, middleY);
+    context.closePath();
+    context.fill();
     drawLibraryIcon(
       studio.mark,
-      x + inset * 1.7,
-      y + inset * 1.7,
-      badgeSize - inset * 3.4,
-      badgeSize - inset * 3.4
+      middleX - iconSize / 2,
+      middleY - iconSize / 2,
+      iconSize,
+      iconSize
     );
   }
 
@@ -632,9 +632,9 @@
     drawCodeMark(x + size / 2, y + size / 2, size);
   }
 
-  function drawBareQr(x, y, size, qr, markStyle = "framed") {
+  function drawBareQr(x, y, size, qr) {
     context.drawImage(qr, x, y, size, size);
-    drawCodeMark(x + size / 2, y + size / 2, size, markStyle);
+    drawCodeMark(x + size / 2, y + size / 2, size);
   }
 
   function drawDestinationTag(copy, options) {
@@ -795,7 +795,7 @@
       align: "center"
     });
 
-    drawBareQr(310, 320, 460, qr, "dark");
+    drawBareQr(310, 320, 460, qr);
     drawSingleLine(copy.prompt.toUpperCase(), {
       x: SIZE / 2,
       y: 812,
