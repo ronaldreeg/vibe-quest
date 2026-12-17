@@ -1666,6 +1666,12 @@ textarea:focus {
   gap: var(--gap-xs);
 }
 
+.vibe-code-style-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-xs);
+}
+
 .vibe-code-destination-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1721,6 +1727,7 @@ textarea:focus {
 
 .vibetinerary-layout-options .flyer-option,
 .vibe-code-layout-options .flyer-option,
+.vibe-code-style-options .flyer-option,
 .vibe-code-destination-options .flyer-option {
   display: grid;
   min-height: 62px;
@@ -1732,12 +1739,14 @@ textarea:focus {
 
 .vibetinerary-layout-options .flyer-option span,
 .vibe-code-layout-options .flyer-option span,
+.vibe-code-style-options .flyer-option span,
 .vibe-code-destination-options .flyer-option span {
   font-size: 0.9rem;
 }
 
 .vibetinerary-layout-options .flyer-option small,
 .vibe-code-layout-options .flyer-option small,
+.vibe-code-style-options .flyer-option small,
 .vibe-code-destination-options .flyer-option small {
   color: var(--muted);
   font-size: 0.7rem;

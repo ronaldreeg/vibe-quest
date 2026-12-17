@@ -70,6 +70,7 @@
   const DEFAULTS = {
     destinationType: "link",
     layout: "signal",
+    codeStyle: "pixel",
     accent: "#f8d23d",
     mark: "key"
   };
@@ -116,6 +117,7 @@
   const promptInput = form?.elements.namedItem("vibeCodePrompt");
   const copyButton = view?.querySelector('[data-vibe-code-action="copy"]');
   const status = document.querySelector("#vibeCodeStatus");
+  const codeStyleNotice = document.querySelector("#vibeCodeStyleNotice");
   if (!view || !form || !(canvas instanceof HTMLCanvasElement)) return;
 
   const context = canvas.getContext("2d", { alpha: false });
@@ -142,6 +144,7 @@
       cashapp: ""
     },
     layout: DEFAULTS.layout,
+    codeStyle: DEFAULTS.codeStyle,
     accent: DEFAULTS.accent,
     mark: DEFAULTS.mark,
     renderRequest: 0,
@@ -552,6 +555,60 @@
     qrContext.putImageData(gridded, 0, 0);
   }
 
+  // The corner finders and alignment targets remain square, while the data,
+  // format and timing modules use the same full-bodied sparkle as the prototype.
+  function drawQrSparkles(qr, modules, accent) {
+    const qrContext = qr.getContext("2d");
+    if (!qrContext) return;
+    const count = modules.size;
+    const size = qr.width / (count + 8);
+    const version = (count - 17) / 4;
+    const alignmentCenters = [];
+    if (version >= 2) {
+      const numCenters = Math.floor(version / 7) + 2;
+      const step = version === 32 ? 26 : Math.floor((version * 4 + numCenters * 2 + 1) / (numCenters * 2 - 2)) * 2;
+      alignmentCenters.push(6);
+      for (let position = count - 7; alignmentCenters.length < numCenters; position -= step) {
+        alignmentCenters.splice(1, 0, position);
+      }
+    }
+    const alignmentTargets = [];
+    for (const row of alignmentCenters) {
+      for (const col of alignmentCenters) {
+        if ((row === 6 && col === 6) || (row === 6 && col === count - 7) || (row === count - 7 && col === 6)) continue;
+        alignmentTargets.push([row, col]);
+      }
+    }
+    const squareModule = (row, col) => (
+      (row < 7 && col < 7) || (row < 7 && col >= count - 7) || (row >= count - 7 && col < 7)
+      || alignmentTargets.some(([targetRow, targetCol]) => Math.abs(row - targetRow) <= 2 && Math.abs(col - targetCol) <= 2)
+    );
+
+    qrContext.fillStyle = COLORS.cream;
+    qrContext.fillRect(0, 0, qr.width, qr.height);
+    qrContext.fillStyle = accentOnCream(accent, 7);
+    for (let row = 0; row < count; row += 1) {
+      for (let col = 0; col < count; col += 1) {
+        if (!modules.data[row * count + col]) continue;
+        const x = (col + 4) * size;
+        const y = (row + 4) * size;
+        if (squareModule(row, col)) {
+          qrContext.fillRect(x, y, size + 0.05, size + 0.05);
+          continue;
+        }
+        const k = 0.68;
+        qrContext.beginPath();
+        qrContext.moveTo(x + size / 2, y);
+        qrContext.quadraticCurveTo(x + size * k, y + size * (1 - k), x + size, y + size / 2);
+        qrContext.quadraticCurveTo(x + size * k, y + size * k, x + size / 2, y + size);
+        qrContext.quadraticCurveTo(x + size * (1 - k), y + size * k, x, y + size / 2);
+        qrContext.quadraticCurveTo(x + size * (1 - k), y + size * (1 - k), x + size / 2, y);
+        qrContext.closePath();
+        qrContext.fill();
+      }
+    }
+  }
+
   function drawQrFrame(x, y, size, qr) {
     const stripeWidth = 7;
     const frameWidth = stripeWidth * RETRO_ACCENT_COLORS.length;
@@ -802,6 +859,7 @@
       copy = vibeCodeCopy();
     } catch (error) {
       if (request !== studio.renderRequest) return false;
+      if (codeStyleNotice) codeStyleNotice.hidden = true;
       studio.currentDestination = "";
       drawInvalidState(error.message);
       setStatus(error.message, true);
@@ -836,7 +894,12 @@
     }
 
     if (request !== studio.renderRequest) return false;
-    drawQrPixelGrid(qrCanvas, modules, studio.accent);
+    // Dense codes and the center mark leave too little scanning margin for
+    // sparkle shapes. Preserve the user's selection so a shorter link restores it.
+    const usePixelFallback = studio.codeStyle === "sparkle" && modules.size > 49;
+    if (codeStyleNotice) codeStyleNotice.hidden = !usePixelFallback;
+    if (studio.codeStyle === "sparkle" && !usePixelFallback) drawQrSparkles(qrCanvas, modules, studio.accent);
+    else drawQrPixelGrid(qrCanvas, modules, studio.accent);
     studio.currentDestination = copy.destination;
     if (studio.layout === "portal") drawPortalLayout(copy, qrCanvas);
     else if (studio.layout === "icon-field") drawIconFieldLayout(copy, qrCanvas);
@@ -905,6 +968,11 @@
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
+    view.querySelectorAll("[data-vibe-code-style]").forEach((button) => {
+      const active = button.dataset.vibeCodeStyle === studio.codeStyle;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
     view.querySelectorAll("[data-vibe-code-mark]").forEach((button) => {
       const active = button.dataset.vibeCodeMark === studio.mark;
       button.classList.toggle("is-active", active);
@@ -922,6 +990,7 @@
       cashapp: ""
     };
     studio.layout = DEFAULTS.layout;
+    studio.codeStyle = DEFAULTS.codeStyle;
     studio.accent = DEFAULTS.accent;
     studio.mark = DEFAULTS.mark;
     updateControlState();
@@ -995,13 +1064,14 @@
     scheduleRender();
   });
   view.addEventListener("click", (event) => {
-    const target = event.target.closest("[data-vibe-code-destination-type], [data-vibe-code-layout], [data-vibe-code-accent], [data-vibe-code-mark], [data-vibe-code-action]");
+    const target = event.target.closest("[data-vibe-code-destination-type], [data-vibe-code-layout], [data-vibe-code-style], [data-vibe-code-accent], [data-vibe-code-mark], [data-vibe-code-action]");
     if (!target) return;
     if (target.dataset.vibeCodeDestinationType) {
       setDestinationType(target.dataset.vibeCodeDestinationType);
       return;
     }
     if (target.dataset.vibeCodeLayout) studio.layout = target.dataset.vibeCodeLayout;
+    if (target.dataset.vibeCodeStyle) studio.codeStyle = target.dataset.vibeCodeStyle;
     if (target.dataset.vibeCodeAccent) studio.accent = target.dataset.vibeCodeAccent;
     if (target.dataset.vibeCodeMark) studio.mark = target.dataset.vibeCodeMark;
     if (target.dataset.vibeCodeAction === "reset") {
