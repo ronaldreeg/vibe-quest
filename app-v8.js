@@ -2525,8 +2525,11 @@ function fitOutThereMapLocations() {
   if (!outThereMap || !outThereMapMarkers.length || !els.outThereMap?.offsetWidth || !els.outThereMap?.offsetHeight) return;
   outThereMap.invalidateSize({ animate: false });
   const coordinates = outThereMapMarkers.map((marker) => marker.getLatLng());
-  if (coordinates.length === 1) outThereMap.setView(coordinates[0], EDITORIAL_MAP_ZOOM, { animate: false });
-  else outThereMap.fitBounds(L.latLngBounds(coordinates), { padding: [28, 28], maxZoom: EDITORIAL_MAP_ZOOM, animate: false });
+  const mobile = window.matchMedia("(max-width: 620px)").matches;
+  const zoom = mobile ? 13 : EDITORIAL_MAP_ZOOM;
+  const padding = mobile ? 14 : 28;
+  if (coordinates.length === 1) outThereMap.setView(coordinates[0], zoom, { animate: false });
+  else outThereMap.fitBounds(L.latLngBounds(coordinates), { padding: [padding, padding], maxZoom: zoom, animate: false });
   outThereMapNeedsFit = false;
 }
 
@@ -2544,7 +2547,7 @@ function updateOutThereLocationMap(post) {
       zoomControl: false,
       attributionControl: false,
       dragging: false,
-      touchZoom: false,
+      touchZoom: true,
       scrollWheelZoom: false,
       doubleClickZoom: false,
       boxZoom: false,

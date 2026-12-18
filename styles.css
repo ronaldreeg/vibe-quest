@@ -4392,15 +4392,7 @@ textarea:focus {
   }
 
   .editorial-map-controls {
-    top: 5px;
-    left: 5px;
-    gap: 2px;
-  }
-
-  .editorial-map-controls button {
-    width: 32px;
-    height: 32px;
-    font-size: 1.05rem;
+    display: none;
   }
 
   .editorial-map-titlebar,
