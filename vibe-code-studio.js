@@ -70,7 +70,7 @@
   const DEFAULTS = {
     destinationType: "link",
     layout: "signal",
-    codeStyle: "pixel",
+    codeStyle: "sparkle",
     accent: "#f8d23d",
     mark: "key"
   };

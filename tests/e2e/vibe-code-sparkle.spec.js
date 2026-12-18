@@ -9,9 +9,9 @@ test("sparkle switches to pixels for dense links and returns for short links", a
   const notice = page.locator("#vibeCodeStyleNotice");
   const destination = page.locator("#vibeCodeDestination");
 
-  await expect(pixel).toHaveAttribute("aria-pressed", "true");
-  await sparkle.click();
   await expect(sparkle).toHaveAttribute("aria-pressed", "true");
+  await expect(sparkle).toContainText("Hidden gems");
+  await expect(pixel).toHaveAttribute("aria-pressed", "false");
   await expect(notice).toBeHidden();
 
   await destination.fill(`https://example.com/${"a".repeat(200)}`);
@@ -29,4 +29,8 @@ test("sparkle switches to pixels for dense links and returns for short links", a
   await destination.fill("https://www.vibe-quest.net/");
   await expect(notice).toBeHidden();
   await expect(sparkle).toHaveAttribute("aria-pressed", "true");
+  await pixel.click();
+  await page.locator('[data-vibe-code-action="reset"]').click();
+  await expect(sparkle).toHaveAttribute("aria-pressed", "true");
+  await expect(pixel).toHaveAttribute("aria-pressed", "false");
 });
