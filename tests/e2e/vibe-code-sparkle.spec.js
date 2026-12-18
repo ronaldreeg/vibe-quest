@@ -14,8 +14,13 @@ test("sparkle switches to pixels for dense links and returns for short links", a
   await expect(pixel).toHaveAttribute("aria-pressed", "false");
   await expect(notice).toBeHidden();
 
-  await destination.fill(`https://example.com/${"a".repeat(200)}`);
-  await expect(notice).toBeVisible();
+  // Destinations requiring QR versions above the tested sparkle limit use pixels.
+  for (const length of [40, 60, 200]) {
+    await destination.fill(`https://example.com/${"a".repeat(length)}`);
+    await page.evaluate(() => window.vvVibeCodeStudio.render());
+    await expect(notice).toBeVisible();
+  }
+
   await expect(notice).toContainText("shorter link");
   await expect(sparkle).toHaveAttribute("aria-pressed", "true");
   const fallback = await page.locator("#vibeCodeCanvas").evaluate((canvas) => canvas.toDataURL());

@@ -473,30 +473,15 @@
     const y = Math.round(centerY - badgeSize / 2);
     const middleX = x + badgeSize / 2;
     const middleY = y + badgeSize / 2;
-    const radius = badgeSize * 36 / 77;
-    // The key's diagonal artwork fits the approved mockup at this size.
-    // Other marks need a smaller square to stay inside the diamond's corners.
-    const iconSize = badgeSize * (studio.mark === "key" ? 40 : 32) / 77;
+    const squareSize = badgeSize * (0.1105 / 0.14);
+    const iconSize = badgeSize * (0.0833 / 0.14);
 
-    // Clear the code beneath the mark, then draw the approved diamond shape.
-    // The cream margin keeps the mark distinct from adjacent QR modules.
+    // A light buffer separates the center mark from the QR modules.
     context.fillStyle = COLORS.cream;
     context.fillRect(x, y, badgeSize, badgeSize);
     context.fillStyle = COLORS.charcoalDeep;
-    context.beginPath();
-    context.moveTo(middleX, middleY - radius);
-    context.lineTo(middleX + radius, middleY);
-    context.lineTo(middleX, middleY + radius);
-    context.lineTo(middleX - radius, middleY);
-    context.closePath();
-    context.fill();
-    drawLibraryIcon(
-      studio.mark,
-      middleX - iconSize / 2,
-      middleY - iconSize / 2,
-      iconSize,
-      iconSize
-    );
+    context.fillRect(middleX - squareSize / 2, middleY - squareSize / 2, squareSize, squareSize);
+    drawLibraryIcon(studio.mark, middleX - iconSize / 2, middleY - iconSize / 2, iconSize, iconSize);
   }
 
   function drawQrPixelGrid(qr, modules, accent) {
@@ -596,7 +581,7 @@
           qrContext.fillRect(x, y, size + 0.05, size + 0.05);
           continue;
         }
-        const k = 0.68;
+        const k = 0.80;
         qrContext.beginPath();
         qrContext.moveTo(x + size / 2, y);
         qrContext.quadraticCurveTo(x + size * k, y + size * (1 - k), x + size, y + size / 2);
@@ -873,10 +858,14 @@
     }
 
     let modules;
+    let useDenseSparkle = false;
     try {
-      modules = window.QRCode.create(copy.destination, { errorCorrectionLevel: "H" }).modules;
+      const original = window.QRCode.create(copy.destination, { errorCorrectionLevel: "H" }).modules;
+      useDenseSparkle = studio.codeStyle === "sparkle" && original.size <= 41;
+      const options = { errorCorrectionLevel: "H", ...(useDenseSparkle ? { version: 10 } : {}) };
+      modules = useDenseSparkle ? window.QRCode.create(copy.destination, options).modules : original;
       await window.QRCode.toCanvas(qrCanvas, copy.destination, {
-        errorCorrectionLevel: "H",
+        ...options,
         margin: 4,
         width: 600,
         color: {
@@ -896,7 +885,7 @@
     if (request !== studio.renderRequest) return false;
     // Dense codes and the center mark leave too little scanning margin for
     // sparkle shapes. Preserve the user's selection so a shorter link restores it.
-    const usePixelFallback = studio.codeStyle === "sparkle" && modules.size > 49;
+    const usePixelFallback = studio.codeStyle === "sparkle" && !useDenseSparkle;
     if (codeStyleNotice) codeStyleNotice.hidden = !usePixelFallback;
     if (studio.codeStyle === "sparkle" && !usePixelFallback) drawQrSparkles(qrCanvas, modules, studio.accent);
     else drawQrPixelGrid(qrCanvas, modules, studio.accent);
