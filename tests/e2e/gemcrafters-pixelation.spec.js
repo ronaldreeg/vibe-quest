@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { chooseWorkshopTool } = require('./workshop-menu');
 
 async function gradientFile(page, name = 'gradient.png') {
   const base64 = await page.evaluate(() => {
@@ -42,7 +43,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/supabase-client.js**', route => route.fulfill({ status: 200, body: '' }));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('.site-footer [data-view="share"]').click();
-  await page.locator('[data-workshop-mode="icon"]').click();
+  await chooseWorkshopTool(page, 'icon');
   await page.locator('#iconUpload').setInputFiles(await gradientFile(page));
   await expect(page.locator('#iconUploadControls')).toBeVisible();
 });

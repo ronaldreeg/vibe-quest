@@ -1,10 +1,11 @@
 const { test, expect } = require('@playwright/test');
+const { chooseWorkshopTool } = require('./workshop-menu');
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/supabase-client.js**', route => route.fulfill({ status: 200, body: '' }));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('.site-footer [data-view="share"]').click();
-  await page.locator('[data-workshop-mode="icon"]').click();
+  await chooseWorkshopTool(page, 'icon');
 });
 
 async function pixels(page, points) {

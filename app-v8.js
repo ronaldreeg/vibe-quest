@@ -801,19 +801,10 @@ const store = {
   }
 };
 
-// GitHub Pages serves /workshop/ through a small landing page that sends the
-// browser here. Retain authentication fragments and unrelated query params.
-const workshopBootstrapUrl = new URL(window.location.href);
-const workshopBootstrap = workshopBootstrapUrl.searchParams.get("_vv_workshop") === "1";
-if (workshopBootstrap && ["http:", "https:"].includes(workshopBootstrapUrl.protocol)) {
-  workshopBootstrapUrl.pathname = "/workshop";
-  workshopBootstrapUrl.searchParams.delete("_vv_workshop");
-  workshopBootstrapUrl.searchParams.delete("_vv_workshop_load");
-  window.history.replaceState(window.history.state, "", workshopBootstrapUrl);
-}
-
+const initialWorkshopPath = workshopNavigation.pathFromLocation();
 const state = {
-  view: workshopBootstrap || /^\/workshop\/?$/.test(window.location.pathname) ? "share" : "discover",
+  view: initialWorkshopPath ? "share" : "discover",
+  workshopPath: initialWorkshopPath,
   authMode: "signin",
   activeTiming: "all",
   activeTypes: [],
@@ -3080,19 +3071,20 @@ function renderStats() {
 let lastRenderedView = state.view;
 function syncWorkshopUrl() {
   if (!["http:", "https:"].includes(window.location.protocol)) return;
-  const workshopPath = /^\/workshop\/?$/.test(window.location.pathname);
-  if (workshopPath === (state.view === "share")) return;
+  const nextPath = state.view === "share" ? state.workshopPath : "";
+  if (workshopNavigation.pathFromLocation() === nextPath) return;
   // Remember the previous screen for Back, even for non-Workshop app views.
   window.history.replaceState({ ...window.history.state, vvView: lastRenderedView }, "", window.location.href);
   const url = new URL(window.location.href);
-  url.pathname = state.view === "share" ? "/workshop" : "/";
+  url.pathname = nextPath || "/";
   if (state.view === "share") url.searchParams.delete(SHARED_ACTIVITY_PARAM);
   window.history.pushState({ ...window.history.state, vvView: state.view }, "", url);
 }
 
 window.addEventListener("popstate", (event) => {
-  const isWorkshop = /^\/workshop\/?$/.test(window.location.pathname);
-  state.view = isWorkshop ? "share" : event.state?.vvView && event.state.vvView !== "share" ? event.state.vvView : "discover";
+  setMobileNavOpen(false);
+  state.workshopPath = workshopNavigation.pathFromLocation();
+  state.view = state.workshopPath ? "share" : event.state?.vvView && event.state.vvView !== "share" ? event.state.vvView : "discover";
   lastRenderedView = state.view;
   render();
   window.scrollTo({ top: 0, behavior: "auto" });
@@ -3118,6 +3110,7 @@ function renderViews() {
     else tab.removeAttribute("aria-current");
   });
   if (isDiscover && map) setTimeout(() => map.invalidateSize(), 50);
+  if (isDiscover && state.locationStatus === "deferred") useBrowserLocation();
   if (isOutThere) {
     updateOutThereSlideshow();
     window.requestAnimationFrame(() => {
@@ -3125,10 +3118,7 @@ function renderViews() {
       else outThereMap?.invalidateSize({ animate: false });
     });
   }
-  if (isShare) {
-    window.vvFlyerStudio?.render();
-    window.vvVibetineraryStudio?.render();
-  }
+  workshopNavigation.render(isShare ? state.workshopPath : "");
 }
 
 function renderAdventures() {
@@ -3613,12 +3603,12 @@ async function useBrowserLocation({ force = false } = {}) {
     store.set(LOCATION_STORAGE_KEY, null);
     els.locationInput.value = label;
     render();
-    toast(label ? `Showing finds near ${label}.` : "Showing the map near you.");
+    if (state.view === "discover") toast(label ? `Showing finds near ${label}.` : "Showing the map near you.");
   } catch {
     if (!force && requestVersion !== state.locationIntentVersion) return;
     state.locationStatus = "error";
     updateLocationUi();
-    toast("Location access is off. Search a city to get started.");
+    if (state.view === "discover") toast("Location access is off. Search a city to get started.");
   }
 }
 
@@ -3634,6 +3624,11 @@ async function initializeLocation() {
   }
   if (applyStoredLocationPreference()) {
     render();
+    return;
+  }
+  // Opening a shared editor shouldn't ask for the visitor's map location.
+  if (state.view === "share") {
+    state.locationStatus = "deferred";
     return;
   }
   await useBrowserLocation();
@@ -5977,14 +5972,21 @@ async function publishAdventure(event) {
   }
 }
 
-function setView(view) {
+function setView(view, workshopPath = "/workshop") {
   setMobileNavOpen(false);
   state.view = view;
-  render();
+  if (view === "share") {
+    state.workshopPath = workshopPath;
+    renderViews();
+    document.getElementById("workshopTitle").focus({ preventScroll: true });
+  } else {
+    render();
+  }
   window.scrollTo({ top: 0, behavior: "auto" });
 }
 
 function setMobileNavOpen(open) {
+  workshopNavigation.close();
   if (!els.mobileNavToggle || !els.mobileNavPanel) return;
   const nextOpen = Boolean(open);
   els.mobileNavPanel.hidden = !nextOpen;
@@ -5995,8 +5997,16 @@ function setMobileNavOpen(open) {
 }
 
 document.addEventListener("click", async (event) => {
-  const target = event.target.closest("[data-action], [data-view], [data-timing-filter], [data-type-filter], [data-vibe-filter], [data-auth-mode]");
+  const target = event.target.closest("[data-action], [data-view], [data-workshop-mode], [data-timing-filter], [data-type-filter], [data-vibe-filter], [data-auth-mode]");
   if (!target) return;
+
+  if (target.hasAttribute("data-workshop-toggle")) return;
+  if (target.matches("a[data-workshop-mode], a[data-view='share']")) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    setView("share", target.pathname);
+    return;
+  }
 
   if (target.dataset.view) {
     setMobileNavOpen(false);
@@ -6037,12 +6047,18 @@ document.addEventListener("click", async (event) => {
   }
 
   const action = target.dataset.action;
+  if (action === "copy-workshop-link") {
+    const url = workshopNavigation.shareUrl();
+    if (await copyShareUrl(url)) toast("Workshop tool link copied.");
+    else window.prompt("Copy this tool link", url);
+    return;
+  }
   if (action === "open-badge-studio" || action === "open-photo-studio") {
     if (!window.vvIconStudio?.open) {
       toast("The Workshop is still loading. Try again in a moment.");
       return;
     }
-    setView("share");
+    setView("share", "/workshop/gemcrafters");
     window.vvIconStudio.open(action === "open-photo-studio" ? "photo" : "badge");
     return;
   }
@@ -6224,7 +6240,7 @@ els.locationInput.addEventListener("keydown", async (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !els.mobileNavPanel?.hidden) {
+  if (!event.defaultPrevented && event.key === "Escape" && !els.mobileNavPanel?.hidden) {
     setMobileNavOpen(false);
     els.mobileNavToggle?.focus();
     return;
@@ -6362,10 +6378,8 @@ updateHeaderScrollState();
 const handleCompactMapChange = () => updateMapInteractionMode(false);
 if (compactMapQuery.addEventListener) compactMapQuery.addEventListener("change", handleCompactMapChange);
 else compactMapQuery.addListener?.(handleCompactMapChange);
-const mobileHeaderQuery = window.matchMedia("(max-width: 620px)");
-const handleMobileHeaderChange = (event) => {
-  if (!event.matches) setMobileNavOpen(false);
-};
+const mobileHeaderQuery = window.matchMedia("(max-width: 900px)");
+const handleMobileHeaderChange = () => setMobileNavOpen(false);
 if (mobileHeaderQuery.addEventListener) mobileHeaderQuery.addEventListener("change", handleMobileHeaderChange);
 else mobileHeaderQuery.addListener?.(handleMobileHeaderChange);
 els.realMap?.addEventListener("wheel", handleMapPinchZoom, { passive: false });

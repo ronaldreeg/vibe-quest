@@ -1,10 +1,11 @@
 const { test, expect } = require('@playwright/test');
+const { chooseWorkshopTool } = require('./workshop-menu');
 const fs = require('fs');
 
 test('Signal Block preserves its photo, details and gem through download', async ({ page }) => {
   await page.route('**/supabase-client.js**', route => route.fulfill({ status: 200, body: '' }));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.locator('.nav-tabs-left [data-view="share"]').click();
+  await chooseWorkshopTool(page, 'flyer', '.nav-tabs-left');
   await page.locator('[data-flyer-layout="signal"]').click();
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -101,7 +102,7 @@ test('Signal Block preserves its photo, details and gem through download', async
 test('Signal Block keeps long titles and notes above the footer', async ({ page }) => {
   await page.route('**/supabase-client.js**', route => route.fulfill({ status: 200, body: '' }));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.locator('.nav-tabs-left [data-view="share"]').click();
+  await chooseWorkshopTool(page, 'flyer', '.nav-tabs-left');
   await page.locator('[data-flyer-layout="signal"]').click();
   await page.evaluate(() => document.fonts.ready);
   await page.locator('#flyerSubheaderSize').fill('180');

@@ -1,11 +1,11 @@
 const { test, expect } = require('@playwright/test');
+const { chooseWorkshopTool } = require('./workshop-menu');
 const fs = require('fs');
 
 test('a six-stop treasure map can be edited, switched and downloaded', async ({ page }) => {
   await page.route('**/supabase-client.js**', route => route.fulfill({ status: 200, body: '' }));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.locator('.nav-tabs-left [data-view="share"]').click();
-  await page.locator('[data-workshop-mode="vibetinerary"]').click();
+  await chooseWorkshopTool(page, 'vibetinerary', '.nav-tabs-left');
   await page.locator('[data-vibetinerary-layout="map"]').click();
   const add = page.locator('[data-vibetinerary-action="add"]');
   for (let i = 0; i < 3; i++) await add.click();

@@ -39,29 +39,6 @@
     { name: "Market treasure hunt", note: "Find one thing you did not know you needed." },
     { name: "Sunset by the water", note: "Finish where the sky does most of the talking." }
   ];
-  const WORKSHOP_COPY = {
-    flyer: {
-      eyebrow: "Quest Flyer Studio",
-      title: "Make a flyer worth sharing.",
-      intro: "Turn your photo and event details into a Vibe Quest flyer built for the feed, the group chat, and wherever your people are looking."
-    },
-    vibetinerary: {
-      eyebrow: "Vibetinerary Studio",
-      title: "Map a day worth taking.",
-      intro: "Bundle a few good finds into one shareable route. Build a clear stop list or turn the day into a stylized, non-geographic treasure map."
-    },
-    icon: {
-      eyebrow: "A little pixel mischief",
-      title: "Gemcrafters.",
-      intro: "Cook up a tiny treasure for your quest. Stamp shapes, play with pixels, or upload an image—then turn it into a badge or a photo."
-    },
-    "vibe-code": {
-      eyebrow: "Vibe Code Generator",
-      title: "Turn a link into a signal.",
-      intro: "Make a branded code for a quest, map, sign-up page, menu, or anywhere else worth sending people."
-    }
-  };
-
   const view = document.querySelector("#shareView");
   const form = document.querySelector("#vibetineraryForm");
   const canvas = document.querySelector("#vibetineraryCanvas");
@@ -83,7 +60,6 @@
   const questMarks = new Image();
   questMarks.decoding = "async";
   const studio = {
-    workshopMode: "flyer",
     layout: "list",
     accent: COLORS.yellow,
     gem: 0,
@@ -868,11 +844,6 @@
 
   function updateControlState() {
     const isTreasureMap = studio.layout === "map";
-    view.querySelectorAll("[data-workshop-mode]").forEach((button) => {
-      const active = button.dataset.workshopMode === studio.workshopMode;
-      button.classList.toggle("is-active", active);
-      button.setAttribute("aria-pressed", active ? "true" : "false");
-    });
     view.querySelectorAll("[data-vibetinerary-layout]").forEach((button) => {
       const active = button.dataset.vibetineraryLayout === studio.layout;
       button.classList.toggle("is-active", active);
@@ -900,25 +871,6 @@
         ? "Adds a subtle photo beneath the illustrated route. This is a playful layout, not a geographic map."
         : "Adds a soft full-frame image behind the stop list.";
     }
-  }
-
-  function setWorkshopMode(mode) {
-    studio.workshopMode = ["flyer", "vibetinerary", "vibe-code", "icon"].includes(mode) ? mode : "flyer";
-    view.querySelectorAll("[data-workshop-panel]").forEach((panel) => {
-      panel.hidden = panel.dataset.workshopPanel !== studio.workshopMode;
-    });
-    const copy = WORKSHOP_COPY[studio.workshopMode];
-    const eyebrow = document.querySelector("#workshopEyebrow");
-    const title = document.querySelector("#workshopTitle");
-    const intro = document.querySelector("#workshopIntro");
-    if (eyebrow) eyebrow.textContent = copy.eyebrow;
-    if (title) title.textContent = copy.title;
-    if (intro) intro.textContent = copy.intro;
-    updateControlState();
-    if (studio.workshopMode === "vibetinerary") render();
-    else if (studio.workshopMode === "vibe-code") window.vvVibeCodeStudio?.render();
-    else if (studio.workshopMode === "icon") window.vvIconStudio?.render();
-    else window.vvFlyerStudio?.render();
   }
 
   function setStatus(message, isError = false) {
@@ -1029,12 +981,8 @@
   });
 
   view.addEventListener("click", (event) => {
-    const target = event.target.closest("[data-workshop-mode], [data-vibetinerary-layout], [data-vibetinerary-accent], [data-vibetinerary-gem], [data-vibetinerary-action], [data-vibetinerary-remove]");
+    const target = event.target.closest("[data-vibetinerary-layout], [data-vibetinerary-accent], [data-vibetinerary-gem], [data-vibetinerary-action], [data-vibetinerary-remove]");
     if (!target) return;
-    if (target.dataset.workshopMode) {
-      setWorkshopMode(target.dataset.workshopMode);
-      return;
-    }
     if (target.dataset.vibetineraryLayout) studio.layout = target.dataset.vibetineraryLayout;
     if (target.dataset.vibetineraryAccent) studio.accent = target.dataset.vibetineraryAccent;
     if (target.dataset.vibetineraryGem !== undefined) studio.gem = Number(target.dataset.vibetineraryGem);
@@ -1066,7 +1014,6 @@
 
   window.vvVibetineraryStudio = {
     render,
-    setWorkshopMode,
     getTreasureMapPoints(count) {
       return mapPlacements(count).map(({ point }) => [...point]);
     }

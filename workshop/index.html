@@ -14,16 +14,7 @@
   <meta property="og:image" content="https://www.vibe-quest.net/assets/brand/apple-touch-icon.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="theme-color" content="#2f3035" />
-  <script>
-    const destination = new URL('/', window.location.origin);
-    destination.search = window.location.search;
-    destination.searchParams.set('_vv_workshop', '1');
-    // The landing page redirects to the app on every visit. Give that request
-    // a fresh URL so the browser does not reuse a cached copy of the app HTML.
-    destination.searchParams.set('_vv_workshop_load', `${Date.now()}-${Math.random().toString(36).slice(2)}`);
-    destination.hash = window.location.hash;
-    window.location.replace(destination.href);
-  </script>
+  <script src="/workshop/open.js"></script>
 </head>
 <body style="background:#2f3035;color:#f3e9c4;font-family:sans-serif;padding:2rem">
   <p>Opening the Vibe Quest Workshop…</p>

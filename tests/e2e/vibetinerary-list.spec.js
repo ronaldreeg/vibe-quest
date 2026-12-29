@@ -1,11 +1,11 @@
 const { test, expect } = require('@playwright/test');
+const { chooseWorkshopTool } = require('./workshop-menu');
 const fs = require('fs');
 
 test('the Vibetinerary list keeps its photo, six stops, accent and chosen gem through export', async ({ page }) => {
   await page.route('**/supabase-client.js**', route => route.fulfill({ status: 200, body: '' }));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.locator('.nav-tabs-left [data-view="share"]').click();
-  await page.locator('[data-workshop-mode="vibetinerary"]').click();
+  await chooseWorkshopTool(page, 'vibetinerary', '.nav-tabs-left');
   await page.locator('[data-vibetinerary-layout="list"]').click();
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -99,8 +99,7 @@ test('the quest gems can be selected and reset on a mobile portrait screen', asy
   await page.route('**/supabase-client.js**', route => route.fulfill({ status: 200, body: '' }));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('.mobile-nav-toggle').click();
-  await page.locator('#mobileNavigation [data-view="share"]').click();
-  await page.locator('[data-workshop-mode="vibetinerary"]').click();
+  await chooseWorkshopTool(page, 'vibetinerary', '#mobileNavigation');
   await page.locator('[data-vibetinerary-layout="list"]').click();
   const gems = page.locator('[data-vibetinerary-gem]');
   await expect(gems).toHaveCount(7);

@@ -1,10 +1,11 @@
 const { test, expect } = require('@playwright/test');
+const { chooseWorkshopTool } = require('./workshop-menu');
 
 test('Command-Z and Control-Z undo studio artwork without hijacking text input or other views', async ({ page }) => {
   await page.route('**/supabase-client.js**', route => route.fulfill({ status: 200, body: '' }));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('.site-footer [data-view="share"]').click();
-  await page.locator('[data-workshop-mode="icon"]').click();
+  await chooseWorkshopTool(page, 'icon');
   await page.locator('[data-icon-template="blank"]').click();
   const canvas = page.locator('#iconCanvas');
   const box = await canvas.boundingBox();

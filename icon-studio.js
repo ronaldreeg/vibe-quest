@@ -585,7 +585,7 @@
   state.pixels = pixelsFromTemplate('spark', state.size);
   window.vvIconStudio = { render, getBadgeBlob, getOutputBlob, open(destination) {
     if (destination === 'photo' || destination === 'badge') state.destination = destination;
-    updateControls(); render(); window.vvVibetineraryStudio?.setWorkshopMode('icon');
+    updateControls(); render();
   } };
   updateControls(); render();
 })();

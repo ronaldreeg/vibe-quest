@@ -1,10 +1,11 @@
 const { test, expect } = require('@playwright/test');
+const { chooseWorkshopTool } = require('./workshop-menu');
 const fs = require('fs');
 
 test('split frame preserves photo positioning and flyer details through export', async ({ page }) => {
   await page.route('**/supabase-client.js**', route => route.fulfill({ status: 200, body: '' }));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.locator('.nav-tabs-left [data-view="share"]').click();
+  await chooseWorkshopTool(page, 'flyer', '.nav-tabs-left');
   await page.locator('[data-flyer-layout="split"]').click();
   await page.evaluate(() => document.fonts.ready);
 

@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { chooseWorkshopTool } = require('./workshop-menu');
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -79,11 +80,11 @@ test("guest posting prompts for an account without breaking the form", async ({ 
 });
 
 test("all Workshop modes and Out There remain reachable", async ({ page }) => {
-  await page.locator('.nav-tabs-left [data-view="share"]').click();
+  await chooseWorkshopTool(page, 'flyer', '.nav-tabs-left');
   await expect(page.locator('#shareView [data-workshop-panel="flyer"]')).toBeVisible();
   await expect(page.locator("#flyerCanvas")).toBeVisible();
 
-  await page.locator('[data-workshop-mode="vibetinerary"]').click();
+  await chooseWorkshopTool(page, 'vibetinerary');
   await expect(page.locator('[data-workshop-panel="vibetinerary"]')).toBeVisible();
   await expect(page.locator("#vibetineraryCanvas")).toBeVisible();
   await page.locator('[data-vibetinerary-layout="map"]').click();
@@ -117,7 +118,7 @@ test("all Workshop modes and Out There remain reachable", async ({ page }) => {
     });
   });
 
-  await page.locator('[data-workshop-mode="vibe-code"]').click();
+  await chooseWorkshopTool(page, 'vibe-code');
   await expect(page.locator('[data-workshop-panel="vibe-code"]')).toBeVisible();
   await expect(page.locator("#vibeCodeCanvas")).toBeVisible();
 

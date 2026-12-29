@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { chooseWorkshopTool } = require('./workshop-menu');
 
 // Keep the studio tests local: no auth, database writes, or external image hosts.
 test.beforeEach(async ({ page }) => {
@@ -9,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openStudio(page) {
   await page.locator('.site-footer [data-view="share"]').click();
-  await page.locator('[data-workshop-mode="icon"]').click();
+  await chooseWorkshopTool(page, 'icon');
   await expect(page.locator('#iconCanvas')).toBeVisible();
 }
 

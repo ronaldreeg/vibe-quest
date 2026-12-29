@@ -1,10 +1,11 @@
 const { test, expect } = require('@playwright/test');
+const { chooseWorkshopTool } = require('./workshop-menu');
 const fs = require('fs');
 
 test('full frame keeps the selected photo, copy, colors and gem through download', async ({ page }) => {
   await page.route('**/supabase-client.js**', route => route.fulfill({ status: 200, body: '' }));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.locator('.nav-tabs-left [data-view="share"]').click();
+  await chooseWorkshopTool(page, 'flyer', '.nav-tabs-left');
   await page.locator('[data-flyer-layout="full"]').click();
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -106,7 +107,7 @@ test('full frame keeps the selected photo, copy, colors and gem through download
 test('full frame fits maximum-length wide text without hiding any of it', async ({ page }) => {
   await page.route('**/supabase-client.js**', route => route.fulfill({ status: 200, body: '' }));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.locator('.nav-tabs-left [data-view="share"]').click();
+  await chooseWorkshopTool(page, 'flyer', '.nav-tabs-left');
   await page.locator('[data-flyer-layout="full"]').click();
   await page.evaluate(() => document.fonts.ready);
   await page.locator('#flyerForm [name="flyerTitle"]').fill('W'.repeat(72));

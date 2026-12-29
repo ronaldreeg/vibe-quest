@@ -1,9 +1,9 @@
 const { test, expect } = require("@playwright/test");
+const { chooseWorkshopTool } = require('./workshop-menu');
 
 test("sparkle switches to pixels for dense links and returns for short links", async ({ page }) => {
   await page.goto("/");
-  await page.locator('.nav-tabs-left [data-view="share"]').click();
-  await page.locator('[data-workshop-mode="vibe-code"]').click();
+  await chooseWorkshopTool(page, 'vibe-code', '.nav-tabs-left');
   const sparkle = page.locator('[data-vibe-code-style="sparkle"]');
   const pixel = page.locator('[data-vibe-code-style="pixel"]');
   const notice = page.locator("#vibeCodeStyleNotice");

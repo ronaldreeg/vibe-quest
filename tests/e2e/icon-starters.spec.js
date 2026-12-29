@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { chooseWorkshopTool } = require('./workshop-menu');
 
 async function pixel(page, x, y) {
   return page.evaluate(async ({ x, y }) => {
@@ -16,7 +17,7 @@ test('shape starters are transparent, editable and undoable at every canvas size
   await page.route('**/supabase-client.js**', route => route.fulfill({ status: 200, body: '' }));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('.site-footer [data-view="share"]').click();
-  await page.locator('[data-workshop-mode="icon"]').click();
+  await chooseWorkshopTool(page, 'icon');
   for (const size of [8, 16, 32]) {
     await page.locator(`[data-icon-size="${size}"]`).click();
     await page.locator('[data-icon-template="sunrise"]').click();
