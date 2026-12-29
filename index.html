@@ -34,9 +34,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=VT323&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous" />
-    <link rel="stylesheet" href="./styles.css?v=workshop-links-v1" />
+    <link rel="stylesheet" href="./styles.css?v=workshop-tabs-v1" />
     <link rel="stylesheet" href="./badge-styles.css?v=20261210-badge-field-v3" />
-    <link rel="stylesheet" href="./icon-studio.css?v=20261123-sticky-preview-v8" />
+    <link rel="stylesheet" href="./icon-studio.css?v=workshop-tabs-v1" />
 </head>
   <body>
     <div class="app-shell">
@@ -512,33 +512,7 @@
         <section class="share-view" id="shareView" hidden>
           <header class="share-page-header">
             <div class="workshop-toolbar">
-              <div class="workshop-menu">
-                <button type="button" class="workshop-picker" data-workshop-toggle aria-expanded="false" aria-controls="workshopTools">
-                  <span id="workshopToolName">Event flyer</span>
-                </button>
-                <div class="workshop-links" id="workshopTools" hidden>
-                  <a href="/workshop/flyer" data-workshop-mode="flyer">
-                    <svg viewBox="3021.4 43 42.7 42.4" aria-hidden="true"><image href="./assets/brand/master-icon-library.svg?v=20260921-balanced-icons-v1" width="3144.72" height="115.56" /></svg>
-                    <span>Event flyer</span>
-                    <small>Make a poster for one event</small>
-                  </a>
-                  <a href="/workshop/vibetinerary" data-workshop-mode="vibetinerary">
-                    <svg viewBox="499.6 40 40.8 46.8" aria-hidden="true"><image href="./assets/brand/master-icon-library.svg?v=20260921-balanced-icons-v1" width="3144.72" height="115.56" /></svg>
-                    <span>Vibetinerary</span>
-                    <small>Plan a route or treasure map</small>
-                  </a>
-                  <a href="/workshop/vibe-code" data-workshop-mode="vibe-code" data-short-name="Vibe Code">
-                    <svg viewBox="440.4 40 41.2 46.4" aria-hidden="true"><image href="./assets/brand/master-icon-library.svg?v=20260921-balanced-icons-v1" width="3144.72" height="115.56" /></svg>
-                    <span>Vibe Code Generator</span>
-                    <small>Turn a link into a QR code</small>
-                  </a>
-                  <a href="/workshop/gemcrafters" data-workshop-mode="icon">
-                    <svg viewBox="1078.8 42 43.2 40.4" aria-hidden="true"><image href="./assets/brand/master-icon-library.svg?v=20260921-balanced-icons-v1" width="3144.72" height="115.56" /></svg>
-                    <span>Gemcrafters</span>
-                    <small>Draw a badge or pixelate a photo</small>
-                  </a>
-                </div>
-              </div>
+              <span class="mini-label" id="workshopToolName">Event flyer</span>
               <button class="workshop-copy" type="button" data-action="copy-workshop-link">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 9H21V21H9Z M5 15H3V3H15V5"/></svg>
                 Copy tool link
@@ -547,6 +521,29 @@
             <h1 id="workshopTitle" tabindex="-1">Make a flyer worth sharing.</h1>
             <p id="workshopIntro">Turn your photo and event details into a Vibe Quest flyer built for the feed, the group chat, and wherever your people are looking.</p>
           </header>
+
+          <nav class="workshop-tabs" id="workshopTools" aria-label="Workshop tools">
+            <a href="/workshop/flyer" data-workshop-mode="flyer">
+              <svg viewBox="3021.4 43 42.7 42.4" aria-hidden="true"><image href="./assets/brand/master-icon-library.svg?v=20260921-balanced-icons-v1" width="3144.72" height="115.56" /></svg>
+              <span>Event flyer</span>
+              <small>Make a poster for one event</small>
+            </a>
+            <a href="/workshop/vibetinerary" data-workshop-mode="vibetinerary">
+              <svg viewBox="499.6 40 40.8 46.8" aria-hidden="true"><image href="./assets/brand/master-icon-library.svg?v=20260921-balanced-icons-v1" width="3144.72" height="115.56" /></svg>
+              <span>Vibetinerary</span>
+              <small>Plan a route or treasure map</small>
+            </a>
+            <a href="/workshop/vibe-code" data-workshop-mode="vibe-code" data-short-name="Vibe Code">
+              <svg viewBox="440.4 40 41.2 46.4" aria-hidden="true"><image href="./assets/brand/master-icon-library.svg?v=20260921-balanced-icons-v1" width="3144.72" height="115.56" /></svg>
+              <span>Vibe Code<span class="workshop-name-suffix"> Generator</span></span>
+              <small>Turn a link into a QR code</small>
+            </a>
+            <a href="/workshop/gemcrafters" data-workshop-mode="icon">
+              <svg viewBox="1078.8 42 43.2 40.4" aria-hidden="true"><image href="./assets/brand/master-icon-library.svg?v=20260921-balanced-icons-v1" width="3144.72" height="115.56" /></svg>
+              <span>Gemcrafters</span>
+              <small>Draw a badge or pixelate a photo</small>
+            </a>
+          </nav>
 
           <div data-workshop-panel="flyer">
             <div class="flyer-studio">
@@ -1332,7 +1329,7 @@
   <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js" integrity="sha384-LIxE/QjpJKC2A91yD40ZisdYtFbgAjl58jqpo9/MUZNgwhqsTfzwrTlqv6nDdzzB" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js" integrity="sha384-jP+y6mxch/vbLrNpx4basfv6ciZQuHwdRHgZGa6Mhja0Xm4p87ok2OQavTrRIGxH" crossorigin="anonymous"></script>
   <script src="./supabase-client.js?v=20260722"></script>
-  <script src="./workshop-navigation.js?v=workshop-links-v1"></script>
+  <script src="./workshop-navigation.js?v=workshop-tabs-v1"></script>
   <script src="./app-v8.js?v=workshop-links-v1"></script>
   <script src="./vendor/qrcode.min.js?v=1.5.4"></script>
   <script src="./flyer-studio.js?v=20261210-matched-flyer-palette-v1"></script>

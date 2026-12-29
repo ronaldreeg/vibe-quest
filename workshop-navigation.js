@@ -20,14 +20,14 @@ const workshopNavigation = (() => {
     }
   };
 
-  const picker = document.getElementById("workshopTools");
-  const tools = Array.from(picker.querySelectorAll("a"));
-  const defaultTool = picker.querySelector('[data-workshop-mode="flyer"]');
+  const tabs = document.getElementById("workshopTools");
+  const tools = Array.from(tabs.querySelectorAll("a"));
+  const defaultTool = tabs.querySelector('[data-workshop-mode="flyer"]');
   const pageTitle = document.title;
   const canonical = document.querySelector('link[rel="canonical"]');
   const home = canonical.href;
 
-  // One set of real links for the header, mobile navigation and in-page picker.
+  // One set of real links for the header, mobile navigation and in-page tabs.
   document.querySelectorAll(".topbar .workshop-links").forEach((menu) => {
     menu.append(...tools.map((link) => link.cloneNode(true)));
   });
@@ -121,7 +121,6 @@ const workshopNavigation = (() => {
     }
     const label = tool.querySelector("span").textContent;
     toolName.textContent = tool.dataset.shortName || label;
-    toolName.parentElement.setAttribute("aria-label", "Switch Workshop tool, current tool is " + label);
     title.textContent = WORKSHOP_COPY[mode].title;
     intro.textContent = WORKSHOP_COPY[mode].intro;
     document.title = label + " | Vibe Quest Workshop";
@@ -137,7 +136,7 @@ const workshopNavigation = (() => {
   }
 
   function shareUrl() {
-    return new URL(picker.querySelector('[aria-current="page"]').pathname, home).href;
+    return new URL(tabs.querySelector('[aria-current="page"]').pathname, home).href;
   }
 
   return { pathFromLocation, render, close, shareUrl };

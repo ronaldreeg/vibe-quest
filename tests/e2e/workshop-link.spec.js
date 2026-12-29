@@ -1,6 +1,17 @@
 const { test, expect } = require('@playwright/test');
 const { chooseWorkshopTool } = require('./workshop-menu');
 
+async function expectWorkshopTabs(page, expectedRows) {
+  await expect(page.locator('#shareView [data-workshop-toggle]')).toHaveCount(0);
+  const tabs = page.locator('#workshopTools a[data-workshop-mode]:visible');
+  await expect(tabs).toHaveCount(4);
+  const rows = await tabs.evaluateAll(links => {
+    const tops = links.map(link => link.getBoundingClientRect().top);
+    return [...new Set(tops)].map(top => tops.filter(y => y === top).length);
+  });
+  expect(rows).toEqual(expectedRows);
+}
+
 test('a shared Workshop link opens directly and works with reload and browser navigation', async ({ page }) => {
   const appLoads = [];
   page.on('request', request => {
@@ -31,6 +42,7 @@ test('a shared Workshop link opens directly and works with reload and browser na
   expect(appLoads[0]).toBeTruthy();
   expect(appLoads[1]).toBeTruthy();
   expect(appLoads[1]).not.toBe(appLoads[0]);
+  await expectWorkshopTabs(page, [4]);
   await chooseWorkshopTool(page, 'icon');
   await expect(page.locator('[data-workshop-panel="icon"]')).toBeVisible();
 
@@ -49,16 +61,21 @@ test('a shared Workshop link opens directly and works with reload and browser na
   await expect(page.locator('.workspace')).toBeVisible();
 });
 
-test('a shared Workshop link opens on mobile', async ({ page }) => {
+test('Workshop tabs and the header dropdown both switch tools on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/workshop', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#shareView')).toBeVisible();
   await expect(page.locator('#flyerCanvas')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 
+  await expectWorkshopTabs(page, [2, 2]);
+  await chooseWorkshopTool(page, 'vibetinerary');
+  await expect(page.locator('#vibetineraryCanvas')).toBeVisible();
+  await expect(page.locator('#workshopTools [aria-current="page"]')).toHaveAttribute('data-workshop-mode', 'vibetinerary');
   await page.locator('.mobile-nav-toggle').click();
   await chooseWorkshopTool(page, 'vibe-code', '#mobileNavigation');
   await expect(page.locator('#mobileNavigation')).toBeHidden();
+  await expect(page.locator('#workshopTools [aria-current="page"]')).toHaveAttribute('data-workshop-mode', 'vibe-code');
   await expect(page.locator('#vibeCodeCanvas')).toBeVisible();
   await expect(page).toHaveURL(/\/workshop\/vibe-code\/?$/);
   await page.reload({ waitUntil: 'domcontentloaded' });
@@ -104,7 +121,6 @@ for (const [slug, mode, canvas] of tools) {
     await expect(panel.locator(canvas)).toBeVisible();
     await expect(page.locator('[data-workshop-panel]:visible')).toHaveCount(1);
     await expect(page).toHaveURL(new RegExp(`${path}/?$`));
-    await page.locator('#shareView [data-workshop-toggle]').click();
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('aria-current', 'page');
     expect(await link.evaluate(a => a.href)).toMatch(new RegExp(`${path}/?$`));
@@ -119,14 +135,17 @@ test('switching Workshop tools preserves drafts and creates a history entry for 
   await chooseWorkshopTool(page, 'vibe-code');
   await expect(page).toHaveURL(/\/workshop\/vibe-code\/?$/);
   await destination.fill('https://example.org/my-event');
-  await expect(page.locator('#shareView [data-workshop-toggle]')).toHaveAttribute('aria-expanded', 'false');
+  const currentTab = page.locator('#workshopTools [aria-current="page"]');
+  await expect(currentTab).toHaveAttribute('data-workshop-mode', 'vibe-code');
 
   await page.goBack();
   await expect(page).toHaveURL(/\/workshop\/flyer\/?$/);
+  await expect(currentTab).toHaveAttribute('data-workshop-mode', 'flyer');
   await expect(title).toBeVisible();
   await expect(title).toHaveValue('An unfinished flyer');
   await page.goForward();
   await expect(page).toHaveURL(/\/workshop\/vibe-code\/?$/);
+  await expect(currentTab).toHaveAttribute('data-workshop-mode', 'vibe-code');
   await expect(destination).toBeVisible();
   await expect(destination).toHaveValue('https://example.org/my-event');
 });
