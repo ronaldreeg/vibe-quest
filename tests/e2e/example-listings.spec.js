@@ -1,0 +1,50 @@
+const { test, expect } = require("@playwright/test");
+
+test("rural examples stay labeled and shareable when scouting different towns", async ({ page }) => {
+  await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const search = page.locator("#locationInput");
+  const card = id => page.locator(`#adventureGrid .adventure-card[data-id="${id}"]`);
+
+  for (const [city, id] of [["Medora, ND", "medora-ping-pong"], ["Forks, WA", "forks-mushroom-portraits"]]) {
+    await search.fill(city);
+    await search.press("Enter");
+    await expect(card(id).getByText("Example", { exact: true })).toBeVisible();
+    await expect.poll(() => page.evaluate(id => {
+      const pin = mapMarkers.find(marker => marker.vvAdventureId === id);
+      return Boolean(pin && map.hasLayer(pin) && map.getBounds().contains(pin.getLatLng()));
+    }, id)).toBe(true);
+
+    await card(id).locator(".adventure-title-link").click();
+    await expect(page.locator("#detailModal").getByText("Example listing", { exact: true })).toBeVisible();
+    expect(await page.evaluate(id => activityShareUrl(id), id)).toBe(`https://www.vibe-quest.net/?activity=${id}`);
+    await page.locator('[data-action="close-detail"]').click();
+  }
+  await expect(card("medora-ping-pong")).toHaveCount(0);
+});
+
+test("the national overview keeps example pins separate and labeled on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('#adventureGrid [data-id="medora-ping-pong"]').first()).toBeVisible();
+  await expect.poll(() => page.evaluate(() => state.mapBrowseActive)).toBe(true);
+
+  const result = await page.evaluate(() => {
+    const pins = mapMarkers.filter(marker => EXAMPLE_ADVENTURES.some(a => a.id === marker.vvAdventureId));
+    const boxes = pins.map(marker => marker.getElement().getBoundingClientRect());
+    const overlaps = boxes.some((a, index) => boxes.slice(index + 1).some(b =>
+      a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+    ));
+    return {
+      overlaps,
+      allPresent: pins.length === EXAMPLE_ADVENTURES.length,
+      labeled: pins.every(pin => pin.getTooltip().getContent().includes("Example")),
+      tappable: boxes.every(box => box.width >= 24 && box.height >= 24),
+      placed: pins.every(pin => map.getBounds().contains(pin.getLatLng()))
+    };
+  });
+  expect(result).toEqual({
+    overlaps: false, allPresent: true, labeled: true, tappable: true, placed: true
+  });
+});

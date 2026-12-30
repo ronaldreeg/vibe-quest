@@ -59,7 +59,11 @@ const DEMO_SCHEDULES = {
   "porch-sale-trail": { listingMode: "one-time", dayOffset: 0, startTime: "08:00" },
   "storm-stories-walk": { listingMode: "recurring", weekdayOffset: 1, startTime: "10:00" },
   "dumpling-class": { listingMode: "one-time", dayOffset: 5, startTime: "18:30" },
-  "sunrise-run-club": { listingMode: "recurring", weekdayOffset: 0, startTime: "06:30" }
+  "sunrise-run-club": { listingMode: "recurring", weekdayOffset: 0, startTime: "06:30" },
+  "clarksdale-silo-cinema": { listingMode: "one-time", dayOffset: 3, startTime: "20:00" },
+  "hendersonville-apple-flight": { listingMode: "one-time", dayOffset: 5, startTime: "11:00" },
+  "bandera-boot-swap": { listingMode: "one-time", dayOffset: 2, startTime: "16:00" },
+  "medora-ping-pong": { listingMode: "one-time", dayOffset: 4, startTime: "13:00" }
 };
 
 const TYPE_STYLE = {
@@ -349,7 +353,27 @@ const CITY_CENTERS = {
   junction: [30.4906, -99.7725],
   "junction, tx": [30.4906, -99.7725],
   marfa: [30.3095, -104.0206],
-  "marfa, tx": [30.3095, -104.0206]
+  "marfa, tx": [30.3095, -104.0206],
+  "baltimore, md": [39.3, -76.6105],
+  "bandera, tx": [29.7251, -99.0743],
+  "cape elizabeth, me": [43.59, -70.23],
+  "cedar key, fl": [29.1503, -83.0374],
+  "clarksdale, ms": [34.1938, -90.5686],
+  "detroit, mi": [42.383, -83.1022],
+  "forks, wa": [47.9528, -124.3903],
+  "goodland, ks": [39.3485, -101.7138],
+  "hendersonville, nc": [35.3234, -82.4558],
+  "kearney, ne": [40.7017, -99.0823],
+  "lanesboro, mn": [43.7151, -91.9702],
+  "medora, nd": [46.9113, -103.5265],
+  "missoula, mt": [46.8744, -114.0261],
+  "mountain view, ar": [35.8616, -92.1097],
+  "oakland, ca": [37.7698, -122.2257],
+  "pittsburgh, pa": [40.4399, -79.9757],
+  "port aransas, tx": [27.8209, -97.0892],
+  "tonopah, nv": [38.0822, -117.2246],
+  "tucson, az": [32.153, -110.8708],
+  "tucumcari, nm": [35.1703, -103.705]
 };
 
 const DEFAULT_MAP_CENTER = [39.8283, -98.5795];
@@ -775,6 +799,410 @@ const DEFAULT_ADVENTURES = [
     links: [],
     x: 13,
     y: 51
+  },
+  {
+    id: "tonopah-constellations",
+    title: "Name Your Own Constellation",
+    city: "Tonopah, NV",
+    area: "High desert outside Tonopah",
+    type: "Outdoors",
+    vibes: ["Adventure", "Getaway", "Curious"],
+    iconKey: "sparkles",
+    price: "Free",
+    lat: 38.08,
+    lng: -117.25,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 5,
+    recurringTime: "21:00",
+    // Hamid Khaleghi — https://unsplash.com/photos/bNWXW7ZvYGo
+    photo: "https://images.unsplash.com/photo-1511201632232-3e4a6e76a142?auto=format&fit=crop&w=960&q=78",
+    host: "The Spare Stars Club",
+    description: "Bring a blanket and borrow a red flashlight. Connect the stars on a blank sky chart, invent a constellation and tell the group how it got up there.",
+    links: []
+  },
+  {
+    id: "tucumcari-neon",
+    title: "Six Frames on Route 66",
+    city: "Tucumcari, NM",
+    area: "Old Route 66",
+    type: "Tours & Culture",
+    vibes: ["Local Lore", "Creative", "Hidden Gem"],
+    iconKey: "camera",
+    price: "$12",
+    lat: 35.17,
+    lng: -103.72,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 4,
+    recurringTime: "18:30",
+    // Spencer Plouzek — https://unsplash.com/photos/Jbhht90NToc
+    photo: "https://images.unsplash.com/photo-1767462315183-424930690063?auto=format&fit=crop&w=960&q=78",
+    host: "Last Frame Walks",
+    description: "You get six shots on a shared roll of film. Walk the old motel strip at dusk, hunt for hand-painted signs and trade prints at the next walk.",
+    links: []
+  },
+  {
+    id: "forks-mushroom-portraits",
+    title: "Tiny Mushroom Portrait Club",
+    city: "Forks, WA",
+    area: "Forest edge near Forks",
+    type: "Groups",
+    vibes: ["Curious", "Weird", "Wholesome"],
+    iconKey: "mushroom",
+    price: "Free",
+    lat: 47.95,
+    lng: -124.39,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 0,
+    recurringTime: "10:00",
+    // Jesse Bauer — https://unsplash.com/photos/pzwH-a4aF3s
+    photo: "https://images.unsplash.com/photo-1600995616615-52152934de1d?auto=format&fit=crop&w=960&q=78",
+    host: "The Moss Appreciation Society",
+    description: "Get down to moss level and photograph the tiniest mushroom you can find. Leave it where it grows. Back at the picnic table, give your subject a name and a job.",
+    links: []
+  },
+  {
+    id: "oakland-roller-disco",
+    title: "Wobbly Knees Roller Disco",
+    city: "Oakland, CA",
+    area: "Lake Merritt area",
+    type: "Nightlife",
+    vibes: ["Groovy", "Club", "Game On"],
+    iconKey: "roller-skate",
+    price: "$8",
+    lat: 37.8,
+    lng: -122.26,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 6,
+    recurringTime: "19:00",
+    // Joao Viegas — https://unsplash.com/photos/TWB3doeVRps
+    photo: "https://images.unsplash.com/photo-1735673670177-96046a596322?auto=format&fit=crop&w=960&q=78",
+    host: "Eight Wheels Social",
+    description: "The first half hour is for learning to stop. Then the lights go low and the disco records come out. Bring skates or borrow a pair at the door.",
+    links: []
+  },
+  {
+    id: "goodland-kite-lab",
+    title: "Prairie Kite Lab",
+    city: "Goodland, KS",
+    area: "Fields outside Goodland",
+    type: "Classes",
+    vibes: ["Crafty", "Country", "Adventure"],
+    iconKey: "artist-palette",
+    price: "$10",
+    lat: 39.35,
+    lng: -101.73,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 6,
+    recurringTime: "14:00",
+    // James Lo — https://unsplash.com/photos/LoDLhxtEkYI
+    photo: "https://images.unsplash.com/photo-1759846865683-b66e59f48a9c?auto=format&fit=crop&w=960&q=78",
+    host: "Crosswind Workshop",
+    description: "Turn two sticks, paper and a strip of old bedsheet into a kite. Test it in the field, tinker with the tail and see whose stays up longest.",
+    links: []
+  },
+  {
+    id: "tucson-hot-sauce",
+    title: "Hot Sauce Mix Tape",
+    city: "Tucson, AZ",
+    area: "Barrio Viejo",
+    type: "Food & Drink",
+    vibes: ["Tasty", "Creative", "Shindig"],
+    iconKey: "fork-knife",
+    price: "$15",
+    lat: 32.21,
+    lng: -110.97,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 3,
+    recurringTime: "18:00",
+    // NADER AYMAN — https://unsplash.com/photos/WqnEY0yPID8
+    photo: "https://images.unsplash.com/photo-1741210492364-c1aad9b018fd?auto=format&fit=crop&w=960&q=78",
+    host: "Side B Salsa Club",
+    description: "Taste three roasted chiles, blend a sauce and design a cassette label for your bottle. Your pick for the kitchen playlist goes on the B-side.",
+    links: []
+  },
+  {
+    id: "clarksdale-silo-cinema",
+    title: "Five-Minute Films on a Grain Silo",
+    city: "Clarksdale, MS",
+    area: "Delta farmland near Clarksdale",
+    type: "Pop-ups & Events",
+    vibes: ["Fest", "Country", "Underground"],
+    iconKey: "film-strip",
+    price: "Free",
+    lat: 34.21,
+    lng: -90.6,
+    locationAccuracy: "approximate",
+    // Dan Williams — https://unsplash.com/photos/yVU9mugW-JE
+    photo: "https://images.unsplash.com/photo-1755445477650-a362f70cc718?auto=format&fit=crop&w=960&q=78",
+    host: "Back Forty Cinema",
+    description: "Pull up a lawn chair for a reel of local short films projected onto a grain silo. Each filmmaker gets five minutes on the wall and one question from the crowd.",
+    links: []
+  },
+  {
+    id: "detroit-record-roulette",
+    title: "Five-Dollar Record Roulette",
+    city: "Detroit, MI",
+    area: "Eastern Market district",
+    type: "Markets",
+    vibes: ["Flea", "Groovy", "Random"],
+    iconKey: "cassette",
+    price: "Free entry",
+    lat: 42.35,
+    lng: -83.04,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 0,
+    recurringTime: "12:00",
+    // Ivett M — https://unsplash.com/photos/IgdczJtbNnQ
+    photo: "https://images.unsplash.com/photo-1786418289106-7c1c44cc0388?auto=format&fit=crop&w=960&q=78",
+    host: "Needle Drop Exchange",
+    description: "Every record in the mystery crate costs five bucks. Pick one by its cover, drop the needle at the listening booth and trade with another digger if you dare.",
+    links: []
+  },
+  {
+    id: "lanesboro-goat-walk",
+    title: "A Walk at Goat Speed",
+    city: "Lanesboro, MN",
+    area: "Bluff country outside Lanesboro",
+    type: "Wellness",
+    vibes: ["Chill", "Wholesome", "Country"],
+    iconKey: "skull",
+    price: "$14",
+    lat: 43.72,
+    lng: -91.99,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 0,
+    recurringTime: "09:30",
+    // Ivy Tang — https://unsplash.com/photos/g9IQ7H5nzGw
+    photo: "https://images.unsplash.com/photo-1761329804655-472dd2bd5626?auto=format&fit=crop&w=960&q=78",
+    host: "Thistle & Hoof",
+    description: "Pair up with a farm goat for a slow pasture walk. The goats set the pace, which means plenty of time to watch the clouds while somebody eats a thistle.",
+    links: []
+  },
+  {
+    id: "missoula-denim",
+    title: "The Emergency Denim Department",
+    city: "Missoula, MT",
+    area: "Missoula Northside",
+    type: "Classes",
+    vibes: ["Crafty", "Creative", "Wholesome"],
+    iconKey: "knitting",
+    price: "$6",
+    lat: 46.88,
+    lng: -114,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 2,
+    recurringTime: "18:00",
+    // Art Institute of Chicago — https://unsplash.com/photos/Pbld0MHNy9c
+    photo: "https://images.unsplash.com/photo-1702633958558-c33da74cfb7c?auto=format&fit=crop&w=960&q=78",
+    host: "Second Knees Sewing Circle",
+    description: "Bring your most beat-up jeans. Pick a patch from the quilt scrap bin and learn a bright, visible stitch that turns a blown-out knee into your favorite part.",
+    links: []
+  },
+  {
+    id: "cape-elizabeth-ghost-mail",
+    title: "Postcards from a Lighthouse Ghost",
+    city: "Cape Elizabeth, ME",
+    area: "Portland Head coast",
+    type: "Tours & Culture",
+    vibes: ["Spooky", "Local Lore", "Creative"],
+    iconKey: "alien",
+    price: "$9",
+    lat: 43.62,
+    lng: -70.21,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 6,
+    recurringTime: "15:00",
+    // Nicholas Ledoux — https://unsplash.com/photos/L3DiRDBnXNw
+    photo: "https://images.unsplash.com/photo-1662995847409-2bfd73a3c828?auto=format&fit=crop&w=960&q=78",
+    host: "Fogbound Post Office",
+    description: "Walk the headland with a storyteller, then write a postcard in the voice of a fictional lighthouse ghost. Trade with a stranger to see who haunts the other end.",
+    links: []
+  },
+  {
+    id: "pittsburgh-pinball",
+    title: "Pinball for People Who Tilt",
+    city: "Pittsburgh, PA",
+    area: "Lawrenceville",
+    type: "Groups",
+    vibes: ["Game On", "Divey", "Club"],
+    iconKey: "lightning",
+    price: "$5",
+    lat: 40.47,
+    lng: -79.96,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 1,
+    recurringTime: "19:00",
+    // Denise Jans — https://unsplash.com/photos/1rbsb36JcUE
+    photo: "https://images.unsplash.com/photo-1700085664099-f72e833d14b1?auto=format&fit=crop&w=960&q=78",
+    host: "The Extra Ball League",
+    description: "Two people, one machine, one flipper each. Switch partners after every game and learn a trick from the regulars. Your first handful of tokens is included.",
+    links: []
+  },
+  {
+    id: "cedar-key-sound-hunt",
+    title: "The Harbor Sound Hunt",
+    city: "Cedar Key, FL",
+    area: "Cedar Key waterfront",
+    type: "Random",
+    vibes: ["Hidden Gem", "Weird", "Curious"],
+    iconKey: "ship",
+    price: "Free",
+    lat: 29.14,
+    lng: -83.03,
+    locationAccuracy: "approximate",
+    listingMode: "anytime",
+    // Gabriele Terranova — https://unsplash.com/photos/WdD12XuOB9I
+    photo: "https://images.unsplash.com/photo-1788340808455-31cc5252fef0?auto=format&fit=crop&w=960&q=78",
+    host: "Dockside Listening Club",
+    description: "Take a friend on a waterfront scavenger hunt for sounds. Record a rope creak, a bird call and a mystery noise on your phone. Swap recordings and guess the sources.",
+    links: []
+  },
+  {
+    id: "hendersonville-apple-flight",
+    title: "The Great Apple Blind Taste Test",
+    city: "Hendersonville, NC",
+    area: "Henderson County orchard country",
+    type: "Food & Drink",
+    vibes: ["Tasty", "Country", "Curious"],
+    iconKey: "apple",
+    price: "$7",
+    lat: 35.33,
+    lng: -82.43,
+    locationAccuracy: "approximate",
+    // Nana Nakazwe — https://unsplash.com/photos/ZDux3IuWd_0
+    photo: "https://images.unsplash.com/photo-1792511672055-b87743d0d529?auto=format&fit=crop&w=960&q=78",
+    host: "The Little Orchard Table",
+    description: "Try six unmarked apple slices and score each one for crunch, tang and pie potential. A grower reveals the names before you fill a bag with your winner.",
+    links: []
+  },
+  {
+    id: "mountain-view-banjo",
+    title: "One-Chord Porch Jam",
+    city: "Mountain View, AR",
+    area: "Mountain View town square",
+    type: "Arts & Music",
+    vibes: ["Gig", "Country", "Shindig"],
+    iconKey: "music-note",
+    price: "Free",
+    lat: 35.87,
+    lng: -92.12,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 5,
+    recurringTime: "18:00",
+    // Daniel Campbell — https://unsplash.com/photos/eL_kfWsKKo4
+    photo: "https://images.unsplash.com/photo-1564232737482-5514b6ac3c40?auto=format&fit=crop&w=960&q=78",
+    host: "Side Porch Pickers",
+    description: "A banjo player starts a tune with one chord. Join in on guitar, spoons or the bottom of a coffee can. The last round belongs to first-timers.",
+    links: []
+  },
+  {
+    id: "kearney-bird-bingo",
+    title: "Bird Bingo Before Breakfast",
+    city: "Kearney, NE",
+    area: "Platte River valley",
+    type: "Outdoors",
+    vibes: ["Healthy", "Chill", "Wholesome"],
+    iconKey: "bird",
+    price: "Free",
+    lat: 40.66,
+    lng: -99.08,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 6,
+    recurringTime: "07:30",
+    // Amit Rai — https://unsplash.com/photos/HX34l4nlAJA
+    photo: "https://images.unsplash.com/photo-1774433273807-7648467e94cd?auto=format&fit=crop&w=960&q=78",
+    host: "Early Birds & Thermoses",
+    description: "Grab a bingo card and borrow binoculars for a riverside stroll. Spot a bird on one leg, a perfect V or a very messy landing. First bingo gets the last cinnamon roll.",
+    links: []
+  },
+  {
+    id: "port-aransas-pocket-museum",
+    title: "The Ten-Minute Beach Museum",
+    city: "Port Aransas, TX",
+    area: "Mustang Island beachfront",
+    type: "Random",
+    vibes: ["Creative", "Getaway", "Random"],
+    iconKey: "arcade",
+    price: "Free",
+    lat: 27.82,
+    lng: -97.06,
+    locationAccuracy: "approximate",
+    listingMode: "anytime",
+    // Joshua Woroniecki — https://unsplash.com/photos/IrVXp6DmrtU
+    photo: "https://images.unsplash.com/photo-1676875425059-045706c9e85f?auto=format&fit=crop&w=960&q=78",
+    host: "The Tide Line Museum",
+    description: "Find three empty shells, arrange a tiny exhibit in the sand and write its grand title with a stick. Take a photo, return the shells and let the tide close the museum.",
+    links: []
+  },
+  {
+    id: "bandera-boot-swap",
+    title: "Boot Swap & Two-Step",
+    city: "Bandera, TX",
+    area: "Downtown Bandera",
+    type: "Markets",
+    vibes: ["Bazaar", "Flea", "Country"],
+    iconKey: "bowl",
+    price: "Free",
+    lat: 29.73,
+    lng: -99.07,
+    locationAccuracy: "approximate",
+    // Kathya Meza — https://unsplash.com/photos/KMxS7daId9E
+    photo: "https://images.unsplash.com/photo-1730749222215-969f89c79e16?auto=format&fit=crop&w=960&q=78",
+    host: "Scuff & Shuffle",
+    description: "Bring a pair of boots you never wear, browse the size racks and trade stories about the scuffs. A ten-minute two-step lesson lets you try out your new pair.",
+    links: []
+  },
+  {
+    id: "medora-ping-pong",
+    title: "Badlands Ping-Pong Open",
+    city: "Medora, ND",
+    area: "Medora town center",
+    type: "Pop-ups & Events",
+    vibes: ["Game On", "Weird", "Shindig"],
+    iconKey: "table-tennis",
+    price: "Free",
+    lat: 46.91,
+    lng: -103.53,
+    locationAccuracy: "approximate",
+    // Katja Ano — https://unsplash.com/photos/cGLfMt2T1BI
+    photo: "https://images.unsplash.com/photo-1708268418738-4863baa9cf72?auto=format&fit=crop&w=960&q=78",
+    host: "One Table Athletic Club",
+    description: "One folding table, a hat full of names and a tiny trophy made of bottle caps. Draw a doubles partner and play to seven. Spare paddles are on the house.",
+    links: []
+  },
+  {
+    id: "baltimore-one-line-press",
+    title: "The One-Sentence Newspaper",
+    city: "Baltimore, MD",
+    area: "Station North",
+    type: "Arts & Music",
+    vibes: ["Local Lore", "Underground", "Creative"],
+    iconKey: "typewriter",
+    price: "Free",
+    lat: 39.31,
+    lng: -76.62,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 3,
+    recurringTime: "17:30",
+    // Debby Hudson — https://unsplash.com/photos/wfJPGVnAWR0
+    photo: "https://images.unsplash.com/photo-1609172308393-af1abbf3a2f5?auto=format&fit=crop&w=960&q=78",
+    host: "The Tiny Evening Edition",
+    description: "Sit down at a sidewalk typewriter and report one thing you saw today in a single sentence. Come back at sunset for a fresh copy of the whole block’s news.",
+    links: []
   }
 ];
 
@@ -2055,6 +2483,8 @@ const compactMapQuery = window.matchMedia("(max-width: 900px), (pointer: coarse)
 const MAX_MAP_MARKERS = 150;
 const MAP_MARKER_COLLISION_DISTANCE = 28;
 const MAP_MARKER_SPACING = 32;
+const MAP_OVERVIEW_ZOOM = 6;
+const MAP_COMPACT_PIN_ZOOM = 4;
 let mapPinchDelta = 0;
 let mapPinchResetTimer;
 let mapViewportRenderTimer;
@@ -2599,6 +3029,7 @@ function initMap() {
   }
   map = L.map(els.realMap, {
     zoomControl: false,
+    zoomSnap: 0.25,
     scrollWheelZoom: false,
     touchZoom: !compactMapQuery.matches,
     dragging: !compactMapQuery.matches,
@@ -2665,9 +3096,42 @@ function compareMapListings(first, second) {
   return String(first.id || "").localeCompare(String(second.id || ""));
 }
 
+function mapPinSize(zoom) {
+  return zoom <= MAP_COMPACT_PIN_ZOOM ? 24 : 26;
+}
+
+// After fan-out, neighboring groups can cover each other. Reserve isolated
+// pins first, then move only overlapping targets to the nearest free space.
+function placeOverviewPins(layouts, zoom) {
+  const occupied = [];
+  const size = mapPinSize(zoom);
+  const fits = (point) => occupied.every(other =>
+    Math.abs(other.x - point.x) >= size || Math.abs(other.y - point.y) >= size);
+
+  for (const pin of layouts.sort((a, b) => a.sharedSpotCount - b.sharedSpotCount)) {
+    const origin = map.project(pin.displayLatLng, zoom).round();
+    let target = origin;
+    // Search in six-pixel increments, independent of viewport position.
+    for (let radius = 6; !fits(target); radius += 6) {
+      const steps = Math.ceil(2 * Math.PI * radius / 6);
+      for (let i = 0; i < steps; i++) {
+        const angle = 2 * Math.PI * i / steps;
+        target = origin.add([Math.cos(angle) * radius, Math.sin(angle) * radius]).round();
+        if (fits(target)) break;
+      }
+    }
+    occupied.push(target);
+    if (target !== origin) pin.displayLatLng = map.unproject(target, zoom);
+  }
+  return layouts;
+}
+
 function layoutMapMarkerPoints(points) {
   if (!map || !points.length) return [];
   const zoom = map.getZoom();
+  const overview = zoom <= MAP_OVERVIEW_ZOOM;
+  const collisionDistance = overview ? 12 : MAP_MARKER_COLLISION_DISTANCE;
+  const offsetScale = zoom <= MAP_COMPACT_PIN_ZOOM ? 0.8 : 1;
   const candidates = points
     .map((adventure) => ({
       adventure,
@@ -2691,16 +3155,17 @@ function layoutMapMarkerPoints(points) {
       const currentIndex = queue.shift();
       candidates.forEach((nearby, nearbyIndex) => {
         if (visited.has(nearbyIndex)) return;
-        if (candidates[currentIndex].point.distanceTo(nearby.point) > MAP_MARKER_COLLISION_DISTANCE) return;
+        if (candidates[currentIndex].point.distanceTo(nearby.point) > collisionDistance) return;
         visited.add(nearbyIndex);
         group.push(nearby);
-        queue.push(nearbyIndex);
+        // At national scale, following a chain of neighbors can merge several states.
+        if (!overview) queue.push(nearbyIndex);
       });
     }
     groups.push(group);
   });
 
-  return groups.flatMap((group) => {
+  const layouts = groups.flatMap((group) => {
     const center = L.point(
       group.reduce((total, item) => total + item.point.x, 0) / group.length,
       group.reduce((total, item) => total + item.point.y, 0) / group.length
@@ -2709,26 +3174,28 @@ function layoutMapMarkerPoints(points) {
     const offsets = mapMarkerOffsets(ordered.length);
     return ordered.map((item, index) => ({
       adventure: item.adventure,
-      displayLatLng: map.unproject(center.add(L.point(offsets[index].x, offsets[index].y)), zoom),
+      displayLatLng: map.unproject(center.add(L.point(offsets[index].x, offsets[index].y).multiplyBy(offsetScale)), zoom),
       sharedSpotCount: ordered.length
     }));
   });
+  return overview ? placeOverviewPins(layouts, zoom) : layouts;
 }
 
 function markerIcon(adventure, sharedSpotCount = 1) {
+  const size = mapPinSize(map.getZoom());
   const color = MARKER_STYLE[getListingType(adventure)] || MARKER_STYLE["Pop-ups & Events"];
   const mark = QUEST_MARK_BY_KEY.get(getAdventureQuestMarkKey(adventure)) || QUEST_MARK_BY_KEY.get("puzzle");
   const iconMetrics = questMarkSpriteMetrics(mark, VIBE_ICON_SPRITE_HEIGHT, VIBE_ICON_MAX_WIDTH, VIBE_ICON_CROP_HEIGHT);
   const isToday = getListingSchedule(adventure).bucket === "today";
   return L.divIcon({
-    className: `vv-marker-shell${sharedSpotCount > 1 ? " is-collision-spread" : ""}`,
+    className: `vv-marker-shell${sharedSpotCount > 1 ? " is-collision-spread" : ""}${size === 24 ? " is-compact-pin" : ""}`,
     html: `
       <span class="vv-marker ${isToday ? "is-today" : ""}" data-shared-spot-count="${sharedSpotCount}" style="--pin-color:${color}" aria-hidden="true">
         <span class="vv-marker-icon" style="--vibe-icon-x:${iconMetrics.offsetX.toFixed(2)}px;--vibe-icon-y:${iconMetrics.offsetY.toFixed(2)}px;--vibe-icon-w:${iconMetrics.width.toFixed(2)}px;--vibe-icon-bg-h:${iconMetrics.backgroundHeight.toFixed(2)}px"></span>
       </span>
     `,
-    iconSize: [26, 26],
-    iconAnchor: [13, 13],
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -15]
   });
 }
@@ -2774,11 +3241,12 @@ function renderMap(markerAdventures, visibleAdventures = markerAdventures) {
   const markerLayouts = layoutMapMarkerPoints(points.slice(0, MAX_MAP_MARKERS));
   markerLayouts.forEach(({ adventure, displayLatLng, sharedSpotCount }) => {
     const primaryVibe = getListingVibes(adventure)[0] || "Curious";
+    const exampleLabel = adventure.isExample ? " · Example" : "";
     const sharedSpotLabel = sharedSpotCount > 1 ? ` — ${sharedSpotCount} listings in this map spot` : "";
     const marker = L.marker(displayLatLng, {
       icon: markerIcon(adventure, sharedSpotCount),
-      title: `${adventure.title} — ${primaryVibe}${sharedSpotLabel}`,
-      alt: `${adventure.title}, ${primaryVibe}${sharedSpotLabel}`,
+      title: `${adventure.title} — ${primaryVibe}${exampleLabel}${sharedSpotLabel}`,
+      alt: `${adventure.title}, ${primaryVibe}${exampleLabel}${sharedSpotLabel}`,
       riseOnHover: true
     })
       .addTo(map)
@@ -2789,7 +3257,7 @@ function renderMap(markerAdventures, visibleAdventures = markerAdventures) {
           sharedSpotCount > 1 ? `<br><em>${sharedSpotCount} listings are grouped at this map spot</em>` : ""
         }`
       )
-      .bindTooltip(`${escapeHtml(adventure.title)}<br><span>${escapeHtml(primaryVibe)} · ${escapeHtml(timingLabel(adventure))}${
+      .bindTooltip(`${escapeHtml(adventure.title)}<br><span>${escapeHtml(primaryVibe)} · ${escapeHtml(timingLabel(adventure))}${exampleLabel}${
         sharedSpotCount > 1 ? ` · ${sharedSpotCount} here` : ""
       }</span>`, {
         className: "vv-map-tooltip",
@@ -2813,7 +3281,7 @@ function renderMap(markerAdventures, visibleAdventures = markerAdventures) {
       map.setView(state.mapCenter, DISCOVERY_AREA_ZOOM, { animate: false });
     } else if (fitPoints.length > 1) {
       map.fitBounds(fitPoints.map((item) => [item.lat, item.lng]), {
-        padding: [34, 34],
+        padding: [compactMapQuery.matches ? 20 : 34, 34],
         maxZoom: DISCOVERY_AREA_ZOOM,
         animate: false
       });
