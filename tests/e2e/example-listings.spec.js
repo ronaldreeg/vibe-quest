@@ -41,8 +41,27 @@ test("rural examples stay labeled and shareable when scouting different towns", 
   await expect(card("medora-ping-pong")).toHaveCount(0);
 });
 
+test("city walks appear under Tours & Culture and respect Show examples", async ({ page }) => {
+  await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const tours = page.locator("#typeFilters").getByRole("button", { name: "Tours & Culture" });
+  await tours.click();
+  await expect(tours).toHaveAttribute("aria-pressed", "true");
+
+  const ids = [
+    "san-francisco-bay-windows", "chicago-bridge-balance", "philadelphia-ghost-signs",
+    "los-angeles-foley-walk", "queens-bakery-dawn"
+  ];
+  const card = id => page.locator(`#adventureGrid .adventure-card[data-id="${id}"]`);
+  for (const id of ids) {
+    await expect(card(id).getByText("Example", { exact: true })).toBeVisible();
+  }
+  await page.getByRole("switch", { name: "Show examples" }).uncheck();
+  for (const id of ids) await expect(card(id)).toHaveCount(0);
+});
+
 test("the national overview keeps example pins separate and labeled on phones", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 320, height: 844 });
   await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.locator('#adventureGrid [data-id="medora-ping-pong"]').first()).toBeVisible();
@@ -50,6 +69,7 @@ test("the national overview keeps example pins separate and labeled on phones", 
 
   const result = await page.evaluate(() => {
     const pins = mapMarkers.filter(marker => EXAMPLE_ADVENTURES.some(a => a.id === marker.vvAdventureId));
+    const frame = map.getContainer().getBoundingClientRect();
     const boxes = pins.map(marker => marker.getElement().getBoundingClientRect());
     const overlaps = boxes.some((a, index) => boxes.slice(index + 1).some(b =>
       a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
@@ -59,7 +79,8 @@ test("the national overview keeps example pins separate and labeled on phones", 
       allPresent: pins.length === EXAMPLE_ADVENTURES.length,
       labeled: pins.every(pin => pin.getTooltip().getContent().includes("Example")),
       tappable: boxes.every(box => box.width >= 24 && box.height >= 24),
-      placed: pins.every(pin => map.getBounds().contains(pin.getLatLng()))
+      placed: boxes.every(box => box.left >= frame.left && box.right <= frame.right &&
+        box.top >= frame.top && box.bottom <= frame.bottom)
     };
   });
   expect(result).toEqual({
