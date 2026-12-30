@@ -72,6 +72,55 @@ test("the examples switch and dice align with When on desktop and fit on narrow 
   }
 });
 
+test("Vibe and Type start collapsed on phones and keep selections when folded", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const bar = page.locator(".filter-bar");
+  const vibe = bar.locator('button[aria-controls="vibeFilters"]');
+  const type = bar.locator('button[aria-controls="typeFilters"]');
+  const vibes = bar.locator("#vibeFilters");
+  const types = bar.locator("#typeFilters");
+  const gem = vibes.getByRole("button", { name: "Hidden Gem" });
+  const spooky = vibes.getByRole("button", { name: "Spooky" });
+  const food = types.getByRole("button", { name: "Food & Drink" });
+
+  for (const [toggle, options] of [[vibe, vibes], [type, types]]) {
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toContainText(/all/i);
+    await expect(options).toBeHidden();
+  }
+  await vibe.click();
+  await expect(vibe).toHaveAttribute("aria-expanded", "true");
+  await expect(types).toBeHidden();
+  await gem.click();
+  await spooky.click();
+  await vibe.click();
+  await expect(vibes).toBeHidden();
+  await expect(vibe).toContainText(/Hidden Gem\s*\+1/);
+
+  await type.press("Enter");
+  await expect(type).toHaveAttribute("aria-expanded", "true");
+  await food.click();
+  await type.click();
+  await expect(types).toBeHidden();
+  await expect(type).toContainText("Food & Drink");
+  await vibe.click();
+  await expect(gem).toHaveAttribute("aria-pressed", "true");
+  await expect(spooky).toHaveAttribute("aria-pressed", "true");
+  await vibes.getByRole("button", { name: "All", exact: true }).click();
+  await vibe.click();
+  await expect(vibe).toContainText(/all/i);
+
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await expect(vibe).toBeHidden();
+  await expect(type).toBeHidden();
+  await expect(gem).toBeVisible();
+  await expect(food).toBeVisible();
+  await expect(food).toHaveAttribute("aria-pressed", "true");
+});
+
 test("Show examples defaults on and remembers a real-only map, list and dice roll", async ({ page }) => {
   await renderRealListing(page);
   const toggle = page.getByRole("switch", { name: "Show examples" });

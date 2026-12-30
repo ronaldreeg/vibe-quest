@@ -1405,6 +1405,8 @@ const els = {
   showExamples: document.querySelector("#showExamples"),
   typeFilters: document.querySelector("#typeFilters"),
   vibeFilters: document.querySelector("#vibeFilters"),
+  typeFilterSummary: document.querySelector("#typeFilterSummary"),
+  vibeFilterSummary: document.querySelector("#vibeFilterSummary"),
   adventureGrid: document.querySelector("#adventureGrid"),
   savedGrid: document.querySelector("#savedGrid"),
   realMap: document.querySelector("#realMap"),
@@ -2504,15 +2506,13 @@ function styleVars(source) {
   return `--card-a:${a};--card-b:${b};--pin-color:${a}`;
 }
 
-function typeFilterMarkup(activeTypes, dataAttribute) {
+function typeFilterMarkup() {
   return ["All", ...TYPE_FILTERS].map((type) => {
     const markerColor = MARKER_STYLE[type];
-    const active = type === "All" ? activeTypes.length === 0 : activeTypes.includes(type);
     return `
     <button
-      class="chip type-chip ${type === "All" ? "type-all" : ""} ${active ? "is-active" : ""}"
-      data-${dataAttribute}="${escapeHtml(type)}"
-      aria-pressed="${active}"
+      class="chip type-chip ${type === "All" ? "type-all" : ""}"
+      data-type-filter="${escapeHtml(type)}"
       ${markerColor ? `style="--type-color:${markerColor}"` : ""}
     >
       ${escapeHtml(type)}
@@ -2521,15 +2521,13 @@ function typeFilterMarkup(activeTypes, dataAttribute) {
   }).join("");
 }
 
-function vibeFilterMarkup(activeVibes, dataAttribute) {
+function vibeFilterMarkup() {
   return ["All", ...VIBE_FILTERS].map((vibe) => {
     const [background, text] = VIBE_FILTER_STYLE[vibe] || [];
-    const active = vibe === "All" ? activeVibes.length === 0 : activeVibes.includes(vibe);
     return `
       <button
-        class="chip vibe-chip ${vibe === "All" ? "vibe-all" : ""} ${active ? "is-active" : ""}"
-        data-${dataAttribute}="${escapeHtml(vibe)}"
-        aria-pressed="${active}"
+        class="chip vibe-chip ${vibe === "All" ? "vibe-all" : ""}"
+        data-vibe-filter="${escapeHtml(vibe)}"
         ${background ? `style="--vibe-color:${background};--vibe-text:${text}"` : ""}
       >
         ${escapeHtml(vibe)}
@@ -2544,6 +2542,16 @@ function toggleFilterValue(values, value) {
     : [...values, value];
 }
 
+function updateFilterGroup(group, summary, values, key) {
+  summary.textContent = values.length > 1 ? `${values[0]} +${values.length - 1}` : values[0] || "All";
+  group.querySelectorAll("button").forEach((button) => {
+    const value = button.dataset[key];
+    const active = value === "All" ? values.length === 0 : values.includes(value);
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
 function renderFilters() {
   els.showExamples.closest("label").hidden = !INCLUDE_EXAMPLE_LISTINGS;
   els.showExamples.checked = state.showExamples;
@@ -2552,8 +2560,8 @@ function renderFilters() {
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", String(active));
   });
-  els.typeFilters.innerHTML = typeFilterMarkup(state.activeTypes, "type-filter");
-  els.vibeFilters.innerHTML = vibeFilterMarkup(state.activeVibes, "vibe-filter");
+  updateFilterGroup(els.typeFilters, els.typeFilterSummary, state.activeTypes, "typeFilter");
+  updateFilterGroup(els.vibeFilters, els.vibeFilterSummary, state.activeVibes, "vibeFilter");
 }
 
 function adventureCard(adventure) {
@@ -6643,6 +6651,10 @@ document.addEventListener("click", async (event) => {
   }
 
   const action = target.dataset.action;
+  if (action === "toggle-filter") {
+    target.setAttribute("aria-expanded", String(target.getAttribute("aria-expanded") !== "true"));
+    return;
+  }
   if (action === "copy-workshop-link") {
     const url = workshopNavigation.shareUrl();
     if (await copyShareUrl(url)) toast("Workshop tool link copied.");
@@ -6986,6 +6998,9 @@ else mobileHeaderQuery.addListener?.(handleMobileHeaderChange);
 els.realMap?.addEventListener("wheel", handleMapPinchZoom, { passive: false });
 captureOutThereFallback();
 resetHostForm();
+// Update these chips in place on subsequent renders so keyboard focus stays put.
+els.typeFilters.innerHTML = typeFilterMarkup();
+els.vibeFilters.innerHTML = vibeFilterMarkup();
 render();
 
 if (state.backendEnabled) {
