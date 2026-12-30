@@ -346,6 +346,8 @@ const CITY_CENTERS = {
   "houston, tx": [29.7604, -95.3698],
   austin: [30.2672, -97.7431],
   "austin, tx": [30.2672, -97.7431],
+  "east austin": [30.264, -97.715],
+  "east austin, tx": [30.264, -97.715],
   "san antonio": [29.4241, -98.4936],
   "san antonio, tx": [29.4241, -98.4936],
   dallas: [32.7767, -96.797],
@@ -373,11 +375,15 @@ const CITY_CENTERS = {
   "los angeles": [34.0522, -118.2437],
   "los angeles, ca": [34.0522, -118.2437],
   "medora, nd": [46.9113, -103.5265],
+  milwaukee: [43.0633, -87.9667],
+  "milwaukee, wi": [43.0633, -87.9667],
   "missoula, mt": [46.8744, -114.0261],
   "mountain view, ar": [35.8616, -92.1097],
   "new york": [40.7128, -74.006],
   "new york, ny": [40.7128, -74.006],
   "oakland, ca": [37.7698, -122.2257],
+  paducah: [37.0709, -88.6445],
+  "paducah, ky": [37.0709, -88.6445],
   philadelphia: [39.9526, -75.1652],
   "philadelphia, pa": [39.9526, -75.1652],
   "pittsburgh, pa": [40.4399, -79.9757],
@@ -388,8 +394,12 @@ const CITY_CENTERS = {
   "san fran": [37.7749, -122.4194],
   "san francisco": [37.7749, -122.4194],
   "san francisco, ca": [37.7749, -122.4194],
+  "santa fe": [35.662, -105.9818],
+  "santa fe, nm": [35.662, -105.9818],
   "saranac lake, ny": [44.3259, -74.1309],
   "savannah, ga": [32.018, -81.1965],
+  tacoma: [47.2522, -122.4598],
+  "tacoma, wa": [47.2522, -122.4598],
   "tonopah, nv": [38.0822, -117.2246],
   "tucson, az": [32.153, -110.8708],
   "tucumcari, nm": [35.1703, -103.705]
@@ -1426,6 +1436,111 @@ const DEFAULT_ADVENTURES = [
     photo: "https://images.unsplash.com/photo-1775201667588-dba5403ea1a1?auto=format&fit=crop&w=960&q=78",
     host: "The Crumb Patrol",
     description: "Follow a baker fresh off the night shift to three Jackson Heights bakeries. Split a warm pandebono, listen to the crust of a cooling loaf crackle and guess the spice in the last shop’s sweet roll. All three tastes included.",
+    links: []
+  },
+  {
+    id: "east-austin-poster-crawl",
+    title: "Three Studios, One Poster",
+    city: "Austin, TX",
+    area: "Govalle, East Austin",
+    type: "Tours & Culture",
+    vibes: ["Creative", "Crafty", "Underground"],
+    iconKey: "map",
+    price: "Free",
+    lat: 30.264,
+    lng: -97.699,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 6,
+    recurringTime: "12:00",
+    // Anthony Roberts — https://unsplash.com/photos/adDExqFJC0M
+    photo: "https://images.unsplash.com/photo-1773525912489-9e04df48f639?auto=format&fit=crop&w=960&q=78",
+    host: "East Side Ink Relay",
+    description: "Carry one sheet of paper through three East Austin print studios. Each artist pulls a different color over the last one. By the third stop you’ve got a gig poster for a band that doesn’t exist. Drop in Saturdays from noon to 4. New band every week.",
+    links: []
+  },
+  {
+    id: "santa-fe-clay-walk",
+    title: "The Railyard Clay Walk",
+    city: "Santa Fe, NM",
+    area: "Railyard District",
+    type: "Tours & Culture",
+    vibes: ["Crafty", "Creative", "Curious"],
+    iconKey: "bowl",
+    price: "Free",
+    lat: 35.683,
+    lng: -105.949,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 0,
+    recurringTime: "11:00",
+    // Ivan Pergasi — https://unsplash.com/photos/LMYTyZ6Sq3s
+    photo: "https://images.unsplash.com/photo-1703289628837-5c24147b34df?auto=format&fit=crop&w=960&q=78",
+    host: "The Crooked Handle Club",
+    description: "Follow a coffee mug from a lump of clay to the shelf. Three potters open their studios Sundays from 11 to 2. Watch one throw the shape, see how another fits a handle and try to match the glaze samples to last week’s fired mugs.",
+    links: []
+  },
+  {
+    id: "milwaukee-neighborhood-rug",
+    title: "The Neighborhood Rug",
+    city: "Milwaukee, WI",
+    area: "Walker’s Point",
+    type: "Tours & Culture",
+    vibes: ["Wholesome", "Crafty", "Creative"],
+    iconKey: "knitting",
+    price: "Free",
+    lat: 43.026,
+    lng: -87.916,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 4,
+    recurringTime: "17:00",
+    // Jos Zwaan — https://unsplash.com/photos/HAa4e6oNWsU
+    photo: "https://images.unsplash.com/photo-1775403908946-8c8237001a65?auto=format&fit=crop&w=960&q=78",
+    host: "The Long Loom",
+    description: "Two textile studios share a courtyard and one very long rug. Pick a strip of fabric in the dye studio, then cross over to the weavers and add a row. Come back any Thursday from 5 to 8 to see who wove next to you.",
+    links: []
+  },
+  {
+    id: "tacoma-doodle-to-glass",
+    title: "From Doodle to Glass",
+    city: "Tacoma, WA",
+    area: "Downtown near the Foss Waterway",
+    type: "Tours & Culture",
+    vibes: ["Weird", "Creative", "Curious"],
+    iconKey: "sparkles",
+    price: "Free",
+    lat: 47.246,
+    lng: -122.435,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 5,
+    recurringTime: "16:00",
+    // MChe Lee — https://unsplash.com/photos/ELKDiIxqeTo
+    photo: "https://images.unsplash.com/photo-1756177020158-652470772056?auto=format&fit=crop&w=960&q=78",
+    host: "The Molten Sketchbook",
+    description: "Draw a creature on a scrap of paper in the sketch studio. Next door, watch glassblowers turn one visitor’s drawing into a little glass beast. Open Fridays from 4 to 7. Last week’s creatures sit beside their original sketches.",
+    links: []
+  },
+  {
+    id: "paducah-still-wet",
+    title: "Still Wet in Lower Town",
+    city: "Paducah, KY",
+    area: "Lower Town Arts District",
+    type: "Tours & Culture",
+    vibes: ["Hidden Gem", "Creative", "Chill"],
+    iconKey: "artist-palette",
+    price: "Free",
+    lat: 37.091,
+    lng: -88.605,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 3,
+    recurringTime: "15:00",
+    // Vitaly Gariev — https://unsplash.com/photos/1R_BI7Y_32M
+    photo: "https://images.unsplash.com/photo-1752649935693-d73c1e8800a1?auto=format&fit=crop&w=960&q=78",
+    host: "Lower Town Still Life Society",
+    description: "Four painters, four open studios, one odd object borrowed from a neighbor. Follow the hand-drawn map to see what each painter did with it. Stop by Wednesdays from 3 to 6 and nominate next week’s object. The rubber chicken has already had its turn.",
     links: []
   }
 ];
@@ -3528,11 +3643,10 @@ function renderMap(markerAdventures, visibleAdventures = markerAdventures) {
     if (state.locationSource === "geolocation" && !state.location) {
       map.setView(state.mapCenter, DISCOVERY_AREA_ZOOM, { animate: false });
     } else if (fitPoints.length > 1) {
-      const sidePadding = compactMapQuery.matches ? 20 : 34;
+      // Leave both coasts room for nearby pins to spread out on narrow phones.
+      const sidePadding = map.getSize().x < 340 ? 38 : compactMapQuery.matches ? 20 : 34;
       map.fitBounds(fitPoints.map((item) => [item.lat, item.lng]), {
-        // Leave room for closely spaced East Coast pins to fan out on narrow phones.
-        paddingTopLeft: [sidePadding, 34],
-        paddingBottomRight: [map.getSize().x < 340 ? 40 : sidePadding, 34],
+        padding: [sidePadding, 34],
         maxZoom: DISCOVERY_AREA_ZOOM,
         animate: false
       });

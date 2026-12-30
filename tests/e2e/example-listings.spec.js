@@ -41,21 +41,33 @@ test("rural examples stay labeled and shareable when scouting different towns", 
   await expect(card("medora-ping-pong")).toHaveCount(0);
 });
 
-test("city walks appear under Tours & Culture and respect Show examples", async ({ page }) => {
+test("city walks and weekly studio tours appear under Tours & Culture and respect Show examples", async ({ page }) => {
   await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const tours = page.locator("#typeFilters").getByRole("button", { name: "Tours & Culture" });
   await tours.click();
   await expect(tours).toHaveAttribute("aria-pressed", "true");
 
+  const studios = [
+    "east-austin-poster-crawl", "santa-fe-clay-walk", "milwaukee-neighborhood-rug",
+    "tacoma-doodle-to-glass", "paducah-still-wet"
+  ];
   const ids = [
     "san-francisco-bay-windows", "chicago-bridge-balance", "philadelphia-ghost-signs",
-    "los-angeles-foley-walk", "queens-bakery-dawn"
+    "los-angeles-foley-walk", "queens-bakery-dawn", ...studios
   ];
   const card = id => page.locator(`#adventureGrid .adventure-card[data-id="${id}"]`);
   for (const id of ids) {
     await expect(card(id).getByText("Example", { exact: true })).toBeVisible();
   }
+  await page.locator('[data-vibe-filter="Creative"]').click();
+  for (const id of studios) {
+    await expect(card(id).getByText("Free", { exact: true })).toBeVisible();
+  }
+  await card(studios[0]).locator(".adventure-title-link").click();
+  await expect(page.locator("#detailModal")).toContainText("Every Saturday");
+  await page.locator('[data-action="close-detail"]').click();
+  await page.locator('[data-vibe-filter="All"]').click();
   await page.getByRole("switch", { name: "Show examples" }).uncheck();
   for (const id of ids) await expect(card(id)).toHaveCount(0);
 });
