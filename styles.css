@@ -989,9 +989,8 @@ textarea:focus {
 
 .filter-bar {
   display: grid;
-  grid-template-columns: minmax(190px, 0.28fr) minmax(0, 1fr);
-  gap: var(--gap);
-  align-items: start;
+  grid-template-columns: clamp(236px, 22vw, 330px) minmax(0, 1fr);
+  gap: var(--gap-lg) clamp(24px, 2.8vw, 44px);
   margin: var(--gap) 0;
   padding: var(--gap);
   border-radius: 0;
@@ -1000,9 +999,24 @@ textarea:focus {
   color: var(--brand-cream);
 }
 
+.filter-bar .panel-heading {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+}
+
+.filter-bar .mini-label {
+  font-size: 1rem;
+}
+
 .filter-bar h2 {
-  margin-bottom: 0;
-  font-size: 1.15rem;
+  margin: var(--gap-xs) 0 0;
+  font-size: clamp(2.125rem, 3.25vw, 3.0625rem);
+  line-height: 1.08;
+}
+
+.filter-bar h2 span {
+  display: block;
 }
 
 .filter-bar .chip {
@@ -1032,31 +1046,67 @@ textarea:focus {
     0 3px 8px rgba(13, 17, 23, 0.14);
 }
 
-.filter-bar .panel-heading > div {
-  display: grid;
-  width: max-content;
-  max-width: 100%;
-}
-
 .roll-dice-button {
+  --dice-face: var(--brand-charcoal);
+  --gem: url("./assets/brand/quest-gem-pattern-motif.svg?v=20261124-v1");
+  --step: clamp(10px, 0.82vw, 12px);
+  --tile: calc(2 * var(--step));
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 18px;
   width: 100%;
-  min-height: 44px;
-  margin-top: 16px;
-  padding: 7px 12px;
-  border: 1px solid var(--brand-yellow);
-  background: transparent;
+  min-height: calc(5 * var(--tile));
+  padding: 10px 6px 10px 14px;
+  border: calc(1.65 * var(--step)) solid transparent;
+  /* Offset the second row of gems by half a tile. Round to fit each edge. */
+  background:
+    linear-gradient(var(--dice-face), var(--dice-face)) padding-box,
+    var(--gem) 0 0 / var(--tile) var(--tile) round border-box,
+    var(--gem) var(--step) var(--step) / var(--tile) var(--tile) round border-box;
   color: var(--brand-yellow);
   font-family: var(--font-header);
-  font-size: 0.95rem;
+  font-size: clamp(1.25rem, 1.75vw, 1.5625rem);
   line-height: 1;
+  text-transform: uppercase;
+}
+
+.roll-dice-icon {
+  position: relative;
+  flex: 0 0 42px;
+  height: 42px;
+  /* Dice from the same master sprite as the map pins. */
+  background: url("./assets/brand/master-icon-library.svg?v=20260921-balanced-icons-v1") -611px -26px / auto 86px no-repeat;
+  image-rendering: pixelated;
+}
+
+.roll-dice-icon::before,
+.roll-dice-icon::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--brand-cream);
+  clip-path: polygon(
+    40% 0, 60% 0, 60% 30%, 70% 30%, 70% 40%, 100% 40%, 100% 60%,
+    70% 60%, 70% 70%, 60% 70%, 60% 100%, 40% 100%, 40% 70%, 30% 70%,
+    30% 60%, 0 60%, 0 40%, 30% 40%, 30% 30%, 40% 30%
+  );
+}
+
+.roll-dice-icon::before {
+  top: -3px;
+  left: -8px;
+}
+
+.roll-dice-icon::after {
+  right: -8px;
+  bottom: -3px;
 }
 
 .roll-dice-button:hover {
-  background: var(--brand-teal);
-  color: var(--brand-charcoal);
+  --dice-face: #23252a;
+  color: var(--brand-cream);
 }
 
 .roll-dice-button:focus-visible {
@@ -1067,9 +1117,12 @@ textarea:focus {
 .example-toggle {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  min-height: 44px;
-  margin-top: var(--gap-xs);
+  min-height: 63px;
+  padding-top: var(--gap);
+  border-top: 1px solid var(--line);
+  font-size: 1.4rem;
   cursor: pointer;
 }
 
@@ -1120,7 +1173,7 @@ textarea:focus {
 }
 
 .filter-groups {
-  display: grid;
+  align-content: space-between;
   gap: var(--gap);
 }
 
@@ -1151,6 +1204,16 @@ textarea:focus {
   font-size: 0.78rem;
   font-weight: 900;
   text-transform: uppercase;
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  .filter-bar .chip {
+    padding-inline: 7px;
+  }
+
+  .filter-bar .segmented {
+    gap: 6px;
+  }
 }
 
 .adventure-grid {
@@ -4185,6 +4248,17 @@ textarea:focus {
 }
 
 @media (min-width: 621px) and (max-width: 900px) {
+  .filter-bar .panel-heading {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: var(--gap) var(--gap-lg);
+  }
+
+  .filter-bar .example-toggle {
+    grid-column: 1 / -1;
+  }
+
   .nav-tabs-left,
   .nav-tabs-right {
     grid-column: 1 / -1;
@@ -4309,6 +4383,14 @@ textarea:focus {
 @media (max-width: 620px) {
   .app-shell {
     padding: 10px;
+  }
+
+  .filter-bar h2 {
+    font-size: clamp(2.25rem, 10vw, 2.75rem);
+  }
+
+  .roll-dice-button {
+    font-size: 1.4375rem;
   }
 
   .file-input {

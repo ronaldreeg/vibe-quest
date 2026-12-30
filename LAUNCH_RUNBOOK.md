@@ -42,7 +42,7 @@ Use a new test account and a disposable test listing.
 
 1. Open `https://www.vibe-quest.net/` in a private browser window.
 2. Search a city, pan to another city, zoom, and confirm listings follow the visible map.
-3. Apply multiple vibes and types, clear them, and try **OR ROLL THE DICE**.
+3. Apply multiple vibes and types, clear them, and try **Roll the Dice**.
 4. Create and confirm the test account from the received email.
 5. Create a public listing with a photo and link; verify map placement, detail view, share link, and save.
 6. Edit the listing, pause it, republish it, and confirm it as active.

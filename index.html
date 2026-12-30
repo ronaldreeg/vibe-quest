@@ -34,7 +34,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=VT323&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous" />
-    <link rel="stylesheet" href="./styles.css?v=example-toggle-v1" />
+    <link rel="stylesheet" href="./styles.css?v=discovery-dice-v1" />
     <link rel="stylesheet" href="./badge-styles.css?v=20261210-badge-field-v3" />
     <link rel="stylesheet" href="./icon-studio.css?v=workshop-tabs-v1" />
 </head>
@@ -163,15 +163,16 @@
             <div class="panel-heading">
               <div>
                 <span class="mini-label">Discovery filters</span>
-                <h2>Browse the good stuff</h2>
-                <button class="roll-dice-button" type="button" data-action="roll-the-dice">
-                  OR ROLL THE DICE
-                </button>
-                <label class="example-toggle">
-                  <input type="checkbox" role="switch" id="showExamples" checked />
-                  Show examples
-                </label>
+                <h2>Browse the <span>good stuff</span></h2>
               </div>
+              <button class="roll-dice-button" type="button" data-action="roll-the-dice">
+                <span class="roll-dice-icon" aria-hidden="true"></span>
+                Roll the Dice
+              </button>
+              <label class="example-toggle">
+                Show examples
+                <input type="checkbox" role="switch" id="showExamples" checked />
+              </label>
             </div>
             <div class="filter-groups">
               <div class="filter-group">

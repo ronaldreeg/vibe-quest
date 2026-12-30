@@ -39,6 +39,35 @@ async function renderRealListing(page) {
   await expect(page.locator(`#adventureGrid .adventure-title-link[data-id="${ACTIVITY_ID}"]`)).toBeVisible();
 }
 
+test("discovery controls stay aligned beside the filters and stack on narrow phones", async ({ page }) => {
+  await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const heading = page.locator(".filter-bar .panel-heading");
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(heading.locator("h2")).toBeVisible();
+    await expect(heading.locator(".roll-dice-button")).toHaveAccessibleName(/^roll the dice$/i);
+    const layout = await heading.evaluate(panel => {
+      const rect = selector => panel.querySelector(selector).getBoundingClientRect();
+      const title = rect("h2");
+      const dice = rect(".roll-dice-button");
+      const row = rect(".example-toggle");
+      const toggle = rect(".example-toggle #showExamples");
+      const groups = panel.closest(".filter-bar").querySelector(".filter-groups").getBoundingClientRect();
+      return {
+        stacked: title.bottom <= dice.top && dice.bottom <= row.top,
+        toggleOnRight: toggle.left > row.left + row.width / 2 && toggle.right <= row.right + 1,
+        besideFilters: Math.max(title.right, row.right, dice.right) <= groups.left,
+        aboveFilters: row.bottom <= groups.top,
+        overflow: document.documentElement.scrollWidth - innerWidth
+      };
+    });
+    expect(layout).toMatchObject({ stacked: true, toggleOnRight: true });
+    expect(width === 320 ? layout.aboveFilters : layout.besideFilters).toBe(true);
+    expect(layout.overflow).toBeLessThanOrEqual(1);
+  }
+});
+
 test("Show examples defaults on and remembers a real-only map, list and dice roll", async ({ page }) => {
   await renderRealListing(page);
   const toggle = page.getByRole("switch", { name: "Show examples" });
