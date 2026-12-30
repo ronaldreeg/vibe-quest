@@ -406,7 +406,6 @@ h1 {
   backdrop-filter: none;
 }
 
-.panel-heading,
 .toolbar,
 .section-heading {
   display: flex;
@@ -991,32 +990,32 @@ textarea:focus {
   display: grid;
   grid-template-columns: clamp(236px, 22vw, 330px) minmax(0, 1fr);
   gap: var(--gap-lg) clamp(24px, 2.8vw, 44px);
-  margin: var(--gap) 0;
-  padding: var(--gap);
+  padding: 18px var(--gap) 15px;
   border-radius: 0;
   border: 0;
   background: var(--brand-charcoal);
   color: var(--brand-cream);
 }
 
-.filter-bar .panel-heading {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 20px;
-}
-
-.filter-bar .mini-label {
-  font-size: 1rem;
+.filter-intro {
+  padding-top: var(--gap-lg);
 }
 
 .filter-bar h2 {
-  margin: var(--gap-xs) 0 0;
+  margin: 0;
   font-size: clamp(2.125rem, 3.25vw, 3.0625rem);
   line-height: 1.08;
 }
 
 .filter-bar h2 span {
   display: block;
+}
+
+.filter-gems {
+  display: block;
+  width: min(100%, 284px);
+  height: auto;
+  margin: 20px 0 0 -3px;
 }
 
 .filter-bar .chip {
@@ -1049,15 +1048,15 @@ textarea:focus {
 .roll-dice-button {
   --dice-face: var(--brand-charcoal);
   --gem: url("./assets/brand/quest-gem-pattern-motif.svg?v=20261124-v1");
-  --step: clamp(10px, 0.82vw, 12px);
+  --step: 8px;
   --tile: calc(2 * var(--step));
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 12px;
   width: 100%;
   min-height: calc(5 * var(--tile));
-  padding: 10px 6px 10px 14px;
+  padding: 6px 4px 6px 9px;
   border: calc(1.65 * var(--step)) solid transparent;
   /* Offset the second row of gems by half a tile. Round to fit each edge. */
   background:
@@ -1066,17 +1065,17 @@ textarea:focus {
     var(--gem) var(--step) var(--step) / var(--tile) var(--tile) round border-box;
   color: var(--brand-yellow);
   font-family: var(--font-header);
-  font-size: clamp(1.25rem, 1.75vw, 1.5625rem);
+  font-size: 1.05rem;
   line-height: 1;
   text-transform: uppercase;
 }
 
 .roll-dice-icon {
   position: relative;
-  flex: 0 0 42px;
-  height: 42px;
+  flex: 0 0 28px;
+  height: 28px;
   /* Dice from the same master sprite as the map pins. */
-  background: url("./assets/brand/master-icon-library.svg?v=20260921-balanced-icons-v1") -611px -26px / auto 86px no-repeat;
+  background: url("./assets/brand/master-icon-library.svg?v=20260921-balanced-icons-v1") -405px -17px / auto 57px no-repeat;
   image-rendering: pixelated;
 }
 
@@ -1084,8 +1083,8 @@ textarea:focus {
 .roll-dice-icon::after {
   content: "";
   position: absolute;
-  width: 10px;
-  height: 10px;
+  width: 7px;
+  height: 7px;
   background: var(--brand-cream);
   clip-path: polygon(
     40% 0, 60% 0, 60% 30%, 70% 30%, 70% 40%, 100% 40%, 100% 60%,
@@ -1095,13 +1094,13 @@ textarea:focus {
 }
 
 .roll-dice-icon::before {
-  top: -3px;
-  left: -8px;
+  top: -2px;
+  left: -5px;
 }
 
 .roll-dice-icon::after {
-  right: -8px;
-  bottom: -3px;
+  right: -5px;
+  bottom: -2px;
 }
 
 .roll-dice-button:hover {
@@ -1119,9 +1118,7 @@ textarea:focus {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 63px;
-  padding-top: var(--gap);
-  border-top: 1px solid var(--line);
+  min-height: 44px;
   font-size: 1.4rem;
   cursor: pointer;
 }
@@ -1166,26 +1163,31 @@ textarea:focus {
   }
 }
 
-.filter-groups,
-.filter-group {
+.filter-groups {
+  container-type: inline-size;
   display: grid;
-  gap: 9px;
+  gap: clamp(24px, 2.2vw, 38px);
 }
 
-.filter-groups {
-  align-content: space-between;
-  gap: var(--gap);
+.filter-group {
+  display: grid;
+  gap: var(--gap-xs);
 }
 
 .timing-filter-group {
-  padding-top: var(--gap);
-  border-top: 1px solid rgba(243, 233, 196, 0.28);
+  grid-template-columns: minmax(0, 540px) clamp(172px, 16cqw, 204px) 220px;
+  align-items: center;
+  gap: 0 min(5cqw, 64px);
+  margin-top: 9px;
+}
+
+.timing-filter-group .filter-label {
+  grid-column: 1 / -1;
 }
 
 .timing-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  max-width: 540px;
 }
 
 .timing-chip {
@@ -1201,9 +1203,36 @@ textarea:focus {
 
 .filter-label {
   color: var(--brand-yellow);
-  font-size: 0.78rem;
+  font-size: clamp(1.375rem, 1.6vw, 1.6875rem);
   font-weight: 900;
+  line-height: 1;
   text-transform: uppercase;
+}
+
+@container (max-width: 760px) {
+  .timing-filter-group {
+    grid-template-columns: 1fr 220px;
+    gap: var(--gap-xs) var(--gap-lg);
+    margin-top: 0;
+  }
+
+  .timing-tabs {
+    grid-column: 1 / -1;
+  }
+
+  .example-toggle {
+    max-width: 204px;
+  }
+}
+
+@container (max-width: 440px) {
+  .timing-filter-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .example-toggle {
+    max-width: none;
+  }
 }
 
 @media (min-width: 901px) and (max-width: 1100px) {
@@ -4248,17 +4277,6 @@ textarea:focus {
 }
 
 @media (min-width: 621px) and (max-width: 900px) {
-  .filter-bar .panel-heading {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: var(--gap) var(--gap-lg);
-  }
-
-  .filter-bar .example-toggle {
-    grid-column: 1 / -1;
-  }
-
   .nav-tabs-left,
   .nav-tabs-right {
     grid-column: 1 / -1;
@@ -4363,7 +4381,19 @@ textarea:focus {
   }
 
   .filter-bar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filter-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap) var(--gap-lg);
+    padding-top: 0;
+  }
+
+  .filter-gems {
+    margin-top: 0;
   }
 
   .location-privacy-options {
@@ -4387,10 +4417,6 @@ textarea:focus {
 
   .filter-bar h2 {
     font-size: clamp(2.25rem, 10vw, 2.75rem);
-  }
-
-  .roll-dice-button {
-    font-size: 1.4375rem;
   }
 
   .file-input {
@@ -4632,7 +4658,6 @@ textarea:focus {
   }
 
   .toolbar,
-  .panel-heading,
   .section-heading {
     align-items: flex-start;
     flex-direction: column;

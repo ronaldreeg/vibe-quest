@@ -34,7 +34,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=VT323&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous" />
-    <link rel="stylesheet" href="./styles.css?v=discovery-dice-v1" />
+    <link rel="stylesheet" href="./styles.css?v=discovery-gems-v2" />
     <link rel="stylesheet" href="./badge-styles.css?v=20261210-badge-field-v3" />
     <link rel="stylesheet" href="./icon-studio.css?v=workshop-tabs-v1" />
 </head>
@@ -160,19 +160,33 @@
           </section>
 
           <section class="filter-bar" aria-label="Discovery filters">
-            <div class="panel-heading">
-              <div>
-                <span class="mini-label">Discovery filters</span>
-                <h2>Browse the <span>good stuff</span></h2>
-              </div>
-              <button class="roll-dice-button" type="button" data-action="roll-the-dice">
-                <span class="roll-dice-icon" aria-hidden="true"></span>
-                Roll the Dice
-              </button>
-              <label class="example-toggle">
-                Show examples
-                <input type="checkbox" role="switch" id="showExamples" checked />
-              </label>
+            <div class="filter-intro">
+              <h2>Browse the <span>good stuff</span></h2>
+              <svg class="filter-gems" viewBox="0 0 290 66.5" aria-hidden="true">
+                <defs>
+                  <image id="filterGem" href="./assets/brand/quest-gem-pattern-motif.svg?v=20261124-v1" width="21" height="21" y="-1" />
+                  <g id="filterGemRow">
+                    <use href="#filterGem" />
+                    <use href="#filterGem" x="20" />
+                    <use href="#filterGem" x="40" />
+                    <use href="#filterGem" x="60" />
+                    <use href="#filterGem" x="80" />
+                    <use href="#filterGem" x="100" />
+                    <use href="#filterGem" x="120" />
+                    <use href="#filterGem" x="140" />
+                    <use href="#filterGem" x="160" />
+                    <use href="#filterGem" x="180" />
+                    <use href="#filterGem" x="200" />
+                    <use href="#filterGem" x="220" />
+                  </g>
+                </defs>
+                <use href="#filterGemRow" />
+                <use href="#filterGemRow" x="10" y="9.5" />
+                <use href="#filterGemRow" x="20" y="19" />
+                <use href="#filterGemRow" x="30" y="28.5" />
+                <use href="#filterGemRow" x="40" y="38" />
+                <use href="#filterGemRow" x="50" y="47.5" />
+              </svg>
             </div>
             <div class="filter-groups">
               <div class="filter-group">
@@ -190,6 +204,14 @@
                   <button class="chip timing-chip" data-timing-filter="today" aria-pressed="false">Today</button>
                   <button class="chip timing-chip" data-timing-filter="coming-up" aria-pressed="false">Coming up</button>
                 </div>
+                <label class="example-toggle">
+                  Show examples
+                  <input type="checkbox" role="switch" id="showExamples" checked />
+                </label>
+                <button class="roll-dice-button" type="button" data-action="roll-the-dice">
+                  <span class="roll-dice-icon" aria-hidden="true"></span>
+                  Roll the Dice
+                </button>
               </div>
             </div>
           </section>

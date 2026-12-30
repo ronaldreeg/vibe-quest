@@ -39,32 +39,36 @@ async function renderRealListing(page) {
   await expect(page.locator(`#adventureGrid .adventure-title-link[data-id="${ACTIVITY_ID}"]`)).toBeVisible();
 }
 
-test("discovery controls stay aligned beside the filters and stack on narrow phones", async ({ page }) => {
+test("the examples switch and dice align with When on desktop and fit on narrow phones", async ({ page }) => {
   await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  const heading = page.locator(".filter-bar .panel-heading");
-  for (const width of [1440, 320]) {
+  const bar = page.locator(".filter-bar");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1728, 320]) {
     await page.setViewportSize({ width, height: 844 });
-    await expect(heading.locator("h2")).toBeVisible();
-    await expect(heading.locator(".roll-dice-button")).toHaveAccessibleName(/^roll the dice$/i);
-    const layout = await heading.evaluate(panel => {
-      const rect = selector => panel.querySelector(selector).getBoundingClientRect();
-      const title = rect("h2");
-      const dice = rect(".roll-dice-button");
-      const row = rect(".example-toggle");
-      const toggle = rect(".example-toggle #showExamples");
-      const groups = panel.closest(".filter-bar").querySelector(".filter-groups").getBoundingClientRect();
-      return {
-        stacked: title.bottom <= dice.top && dice.bottom <= row.top,
-        toggleOnRight: toggle.left > row.left + row.width / 2 && toggle.right <= row.right + 1,
-        besideFilters: Math.max(title.right, row.right, dice.right) <= groups.left,
-        aboveFilters: row.bottom <= groups.top,
-        overflow: document.documentElement.scrollWidth - innerWidth
-      };
+    await expect(bar.locator("h2")).toBeVisible();
+    await expect(bar.locator("#timingFilters")).toBeVisible();
+    await expect(bar.getByRole("switch", { name: "Show examples" })).toBeVisible();
+    await expect(bar.getByRole("button", { name: /^roll the dice$/i })).toBeVisible();
+    const [title, groups, timing, examples, dice] = await bar.evaluate(panel => {
+      return ["h2", ".filter-groups", "#timingFilters", ".example-toggle", ".roll-dice-button"]
+        .map(selector => panel.querySelector(selector).getBoundingClientRect().toJSON());
     });
-    expect(layout).toMatchObject({ stacked: true, toggleOnRight: true });
-    expect(width === 320 ? layout.aboveFilters : layout.besideFilters).toBe(true);
-    expect(layout.overflow).toBeLessThanOrEqual(1);
+    if (width === 1728) {
+      const center = rect => rect.top + rect.height / 2;
+      expect(title.right).toBeLessThanOrEqual(groups.left);
+      expect(timing.right).toBeLessThanOrEqual(examples.left);
+      expect(examples.right).toBeLessThanOrEqual(dice.left);
+      expect(Math.abs(center(timing) - center(examples))).toBeLessThanOrEqual(2);
+      expect(Math.abs(center(timing) - center(dice))).toBeLessThanOrEqual(2);
+    } else {
+      expect(title.bottom).toBeLessThanOrEqual(groups.top);
+      const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      expect(overlaps(timing, examples) || overlaps(timing, dice) || overlaps(examples, dice)).toBe(false);
+      expect(Math.min(timing.left, examples.left, dice.left)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(timing.right, examples.right, dice.right)).toBeLessThanOrEqual(width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
   }
 });
 
