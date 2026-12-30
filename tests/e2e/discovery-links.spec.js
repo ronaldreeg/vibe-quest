@@ -39,6 +39,38 @@ async function renderRealListing(page) {
   await expect(page.locator(`#adventureGrid .adventure-title-link[data-id="${ACTIVITY_ID}"]`)).toBeVisible();
 }
 
+test("Show examples defaults on and remembers a real-only map, list and dice roll", async ({ page }) => {
+  await renderRealListing(page);
+  const toggle = page.getByRole("switch", { name: "Show examples" });
+  const examples = page.locator("#adventureGrid .example-badge");
+  const cards = page.locator("#adventureGrid .adventure-card");
+  const pins = () => page.evaluate(() => mapMarkers.map(marker => marker.vvAdventureId));
+  const expectRealOnly = async () => {
+    await expect(toggle).not.toBeChecked();
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toHaveAttribute("data-id", ACTIVITY_ID);
+    await expect.poll(pins).toEqual([ACTIVITY_ID]);
+  };
+
+  await expect(toggle).toBeChecked();
+  await expect(examples.first()).toBeVisible();
+  await toggle.uncheck();
+  await expectRealOnly();
+
+  // Rolling twice rules out a lucky first draw since the dice avoid repeats.
+  for (let roll = 0; roll < 2; roll++) {
+    await page.locator('[data-action="roll-the-dice"]').click();
+    await expect(page.locator("#detailModal h2")).toHaveText("A real discovery");
+    await page.locator('[data-action="close-detail"]').click();
+  }
+
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expectRealOnly();
+  await toggle.check();
+  await expect(examples.first()).toBeVisible();
+  await expect.poll(async () => (await pins()).length).toBeGreaterThan(1);
+});
+
 test("the directory is linked from the static homepage", async ({ page, request }) => {
   const response = await request.get("/");
   expect(await response.text()).toContain(`<a href="${DISCOVERY_ORIGIN}/">Browse all quests</a>`);

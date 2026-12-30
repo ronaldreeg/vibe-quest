@@ -63,7 +63,9 @@ const DEMO_SCHEDULES = {
   "clarksdale-silo-cinema": { listingMode: "one-time", dayOffset: 3, startTime: "20:00" },
   "hendersonville-apple-flight": { listingMode: "one-time", dayOffset: 5, startTime: "11:00" },
   "bandera-boot-swap": { listingMode: "one-time", dayOffset: 2, startTime: "16:00" },
-  "medora-ping-pong": { listingMode: "one-time", dayOffset: 4, startTime: "13:00" }
+  "medora-ping-pong": { listingMode: "one-time", dayOffset: 4, startTime: "13:00" },
+  "colorado-springs-balloon-breakfast": { listingMode: "one-time", dayOffset: 2, startTime: "06:15" },
+  "portland-pet-peeve-press": { listingMode: "one-time", dayOffset: 5, startTime: "14:00" }
 };
 
 const TYPE_STYLE = {
@@ -358,7 +360,9 @@ const CITY_CENTERS = {
   "bandera, tx": [29.7251, -99.0743],
   "cape elizabeth, me": [43.59, -70.23],
   "cedar key, fl": [29.1503, -83.0374],
+  "chicago, il": [41.837, -87.6849],
   "clarksdale, ms": [34.1938, -90.5686],
+  "colorado springs, co": [38.8673, -104.761],
   "detroit, mi": [42.383, -83.1022],
   "forks, wa": [47.9528, -124.3903],
   "goodland, ks": [39.3485, -101.7138],
@@ -371,6 +375,9 @@ const CITY_CENTERS = {
   "oakland, ca": [37.7698, -122.2257],
   "pittsburgh, pa": [40.4399, -79.9757],
   "port aransas, tx": [27.8209, -97.0892],
+  "portland, or": [45.537, -122.65],
+  "saranac lake, ny": [44.3259, -74.1309],
+  "savannah, ga": [32.018, -81.1965],
   "tonopah, nv": [38.0822, -117.2246],
   "tucson, az": [32.153, -110.8708],
   "tucumcari, nm": [35.1703, -103.705]
@@ -381,6 +388,7 @@ const LOCATION_STORAGE_KEY = "vv_location_preference";
 const PUBLIC_SITE_URL = "https://www.vibe-quest.net/";
 const SHARED_ACTIVITY_PARAM = "activity";
 const INCLUDE_EXAMPLE_LISTINGS = true;
+const SHOW_EXAMPLES_STORAGE_KEY = "vv_show_examples";
 const DISCOVERY_ORIGIN = "https://discover.vibe-quest.net";
 
 const DEFAULT_ADVENTURES = [
@@ -1203,6 +1211,105 @@ const DEFAULT_ADVENTURES = [
     host: "The Tiny Evening Edition",
     description: "Sit down at a sidewalk typewriter and report one thing you saw today in a single sentence. Come back at sunset for a fresh copy of the whole block’s news.",
     links: []
+  },
+  {
+    id: "colorado-springs-balloon-breakfast",
+    title: "Hot Air Balloon Breakfast Club",
+    city: "Colorado Springs, CO",
+    area: "Memorial Park area",
+    type: "Pop-ups & Events",
+    vibes: ["Wholesome", "Chill", "Fest"],
+    iconKey: "sparkles",
+    price: "Free",
+    lat: 38.83,
+    lng: -104.8,
+    locationAccuracy: "approximate",
+    // AJ Alao — https://unsplash.com/photos/45xYLfbewe8
+    photo: "https://images.unsplash.com/photo-1780663684616-386130e7b978?auto=format&fit=crop&w=960&q=78",
+    host: "The Thermos Society",
+    description: "Bring a blanket and bet a breakfast burrito on which balloon lifts off first. We’ll pour the coffee and hand out tiny flags in team colors.",
+    links: []
+  },
+  {
+    id: "portland-pet-peeve-press",
+    title: "Print Your Pet Peeve",
+    city: "Portland, OR",
+    area: "Inner Southeast",
+    type: "Classes",
+    vibes: ["Crafty", "Creative", "Weird"],
+    iconKey: "artist-palette",
+    price: "$18",
+    lat: 45.51,
+    lng: -122.66,
+    locationAccuracy: "approximate",
+    // Egor Myznik — https://unsplash.com/photos/IIeILbUe8Eo
+    photo: "https://images.unsplash.com/photo-1792978081628-4cc533b2ef74?auto=format&fit=crop&w=960&q=78",
+    host: "Small Grievances Press",
+    description: "Wet socks? Loud chewing? Set your smallest complaint in giant wooden type, ink the letterpress and pull three posters to take home.",
+    links: []
+  },
+  {
+    id: "chicago-noodle-night",
+    title: "The Midnight Noodle Lab",
+    city: "Chicago, IL",
+    area: "Bridgeport",
+    type: "Food & Drink",
+    vibes: ["Tasty", "Underground", "Curious"],
+    iconKey: "fork-knife",
+    price: "$16",
+    lat: 41.84,
+    lng: -87.65,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 5,
+    recurringTime: "23:30",
+    // Frank Zhang — https://unsplash.com/photos/zzFM-Lg29Nc
+    photo: "https://images.unsplash.com/photo-1542308743-80f875fec614?auto=format&fit=crop&w=960&q=78",
+    host: "Third Shift Kitchen",
+    description: "Taste three mystery broths, mix your own chili crisp and build a bowl of noodles. At midnight we reveal the secret ingredients.",
+    links: []
+  },
+  {
+    id: "saranac-lake-pancake-paddle",
+    title: "Paddle to the Pancakes",
+    city: "Saranac Lake, NY",
+    area: "Lake Flower",
+    type: "Outdoors",
+    vibes: ["Adventure", "Getaway", "Country"],
+    iconKey: "ship",
+    price: "$24",
+    lat: 44.32,
+    lng: -74.13,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 0,
+    recurringTime: "07:00",
+    // Dan DeAlmeida — https://unsplash.com/photos/ho_3FQkkZas
+    photo: "https://images.unsplash.com/photo-1790278844149-6ea4675066fa?auto=format&fit=crop&w=960&q=78",
+    host: "Short Stack Canoe Club",
+    description: "Learn two canoe strokes, follow a guide across the lake and flip blueberry pancakes on the far shore. Boats, life jackets and maple syrup included.",
+    links: []
+  },
+  {
+    id: "savannah-laundromat-chess",
+    title: "Checkmate at the Laundromat",
+    city: "Savannah, GA",
+    area: "Starland District",
+    type: "Groups",
+    vibes: ["Game On", "Random", "Club"],
+    iconKey: "trophy",
+    price: "Free",
+    lat: 32.05,
+    lng: -81.1,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 2,
+    recurringTime: "19:00",
+    // Jay Bhadreshwara — https://unsplash.com/photos/zwIl_z0QRzY
+    photo: "https://images.unsplash.com/photo-1721490571166-356691cfd62d?auto=format&fit=crop&w=960&q=78",
+    host: "Spin Cycle Chess Club",
+    description: "The dryer is your chess clock. Grab a board on the folding table and play until the buzzer. We’ll teach you the moves. Laundry optional.",
+    links: []
   }
 ];
 
@@ -1235,6 +1342,7 @@ const state = {
   workshopPath: initialWorkshopPath,
   authMode: "signin",
   activeTiming: "all",
+  showExamples: store.get(SHOW_EXAMPLES_STORAGE_KEY, true) !== false,
   activeTypes: [],
   activeVibes: [],
   location: "",
@@ -1294,6 +1402,7 @@ const els = {
   locationInput: document.querySelector("#locationInput"),
   locationButton: document.querySelector(".location-button"),
   timingFilters: document.querySelector("#timingFilters"),
+  showExamples: document.querySelector("#showExamples"),
   typeFilters: document.querySelector("#typeFilters"),
   vibeFilters: document.querySelector("#vibeFilters"),
   adventureGrid: document.querySelector("#adventureGrid"),
@@ -2113,9 +2222,20 @@ function matchesDiscoveryArea(adventure) {
   return matchesCurrentLocation(adventure);
 }
 
-function discoveryCandidates() {
+function setShowExamples(show) {
+  state.showExamples = show;
+  store.set(SHOW_EXAMPLES_STORAGE_KEY, show);
+}
+
+// Keep saved examples and direct links accessible even when hidden in discovery.
+function discoveryListings() {
   return getAdventures()
-    .filter(matchesActiveTiming)
+    .filter((adventure) => state.showExamples || !adventure.isExample)
+    .filter(matchesActiveTiming);
+}
+
+function discoveryCandidates() {
+  return discoveryListings()
     .filter(matchesActiveTypes)
     .filter((adventure) => {
       if (state.activeVibes.length === 0) return true;
@@ -2126,9 +2246,7 @@ function discoveryCandidates() {
 }
 
 function rollTheDice() {
-  const candidates = getAdventures()
-    .filter(matchesActiveTiming)
-    .filter(matchesDiscoveryArea);
+  const candidates = discoveryListings().filter(matchesDiscoveryArea);
 
   if (candidates.length === 0) {
     toast(state.mapBrowseActive
@@ -2427,6 +2545,8 @@ function toggleFilterValue(values, value) {
 }
 
 function renderFilters() {
+  els.showExamples.closest("label").hidden = !INCLUDE_EXAMPLE_LISTINGS;
+  els.showExamples.checked = state.showExamples;
   els.timingFilters.querySelectorAll("[data-timing-filter]").forEach((button) => {
     const active = button.dataset.timingFilter === state.activeTiming;
     button.classList.toggle("is-active", active);
@@ -3273,7 +3393,10 @@ function renderMap(markerAdventures, visibleAdventures = markerAdventures) {
   });
 
   if (state.mapNeedsFit) {
-    const fitPoints = visibleAdventures.filter((adventure) => Number.isFinite(adventure.lat) && Number.isFinite(adventure.lng));
+    // Keep the same national overview on reload while community posts are loading.
+    const overview = INCLUDE_EXAMPLE_LISTINGS && !state.showExamples && !state.location && !state.locationSource;
+    const fitPoints = (overview ? [...EXAMPLE_ADVENTURES, ...visibleAdventures] : visibleAdventures)
+      .filter((adventure) => Number.isFinite(adventure.lat) && Number.isFinite(adventure.lng));
     state.mapNeedsFit = false;
     suppressMapViewportSync = true;
     window.clearTimeout(mapViewportRenderTimer);
@@ -3285,8 +3408,6 @@ function renderMap(markerAdventures, visibleAdventures = markerAdventures) {
         maxZoom: DISCOVERY_AREA_ZOOM,
         animate: false
       });
-    } else if (fitPoints.length === 1) {
-      map.setView(state.mapCenter, DISCOVERY_AREA_ZOOM, { animate: false });
     } else {
       map.setView(state.mapCenter, DISCOVERY_AREA_ZOOM, { animate: false });
     }
@@ -3306,6 +3427,7 @@ function showAdventureOnMap(id) {
   }
 
   if (els.detailModal.open) els.detailModal.close();
+  if (adventure.isExample && !state.showExamples) setShowExamples(true);
   state.view = "discover";
   state.location = adventure.city || "";
   prepareMapFocus([adventure.lat, adventure.lng]);
@@ -3592,11 +3714,16 @@ function renderViews() {
 function renderAdventures() {
   const mapAdventures = discoveryCandidates();
   const adventures = mapAdventures.filter(matchesDiscoveryArea);
-  els.adventureGrid.innerHTML = adventures.length
-    ? adventures.map(adventureCard).join("")
-    : state.mapBrowseActive
-      ? `<div class="empty-state">Nothing is pinned in this map area yet. Move the map or zoom out to keep exploring.</div>`
-      : `<div class="empty-state">Nothing matches this moment yet. Try another timing tab, city, type, or vibe.</div>`;
+  if (adventures.length) {
+    els.adventureGrid.innerHTML = adventures.map(adventureCard).join("");
+  } else {
+    const message = INCLUDE_EXAMPLE_LISTINGS && !state.showExamples
+      ? "No community listings match here yet. Try another area, adjust your filters or turn on “Show examples.”"
+      : state.mapBrowseActive
+        ? "Nothing is pinned in this map area yet. Move the map or zoom out to keep exploring."
+        : "Nothing matches this moment yet. Try another timing tab, city, type, or vibe.";
+    els.adventureGrid.innerHTML = `<div class="empty-state">${message}</div>`;
+  }
   renderMap(mapAdventures, adventures);
   const timingMeta = state.activeTiming === "today"
     ? "Happening today"
@@ -4794,6 +4921,7 @@ function openDetail(id) {
       <div class="example-listing-note">
         <strong>Example listing</strong>
         <span>This sample shows what people can discover and share on Vibe Quest.</span>
+        ${!state.showExamples ? "<span>Viewing this on the map turns examples back on.</span>" : ""}
       </div>
     ` : ""}
     <span class="detail-location-label">${escapeHtml(adventure.area)} · ${escapeHtml(adventure.city)}</span>
@@ -4836,7 +4964,7 @@ function openDetail(id) {
     </section>
     ${isLive ? `<div class="modal-actions">
       <button class="secondary-button" type="button" data-action="show-on-map" data-id="${adventure.id}">
-        Show on map
+        ${adventure.isExample && !state.showExamples ? "Show examples on map" : "Show on map"}
       </button>
       <button class="secondary-button" type="button" data-action="share-activity" data-id="${escapeHtml(adventure.id)}" aria-label="Share activity link">
         Share link
@@ -6691,6 +6819,11 @@ document.addEventListener("click", (event) => {
   if (els.mobileNavPanel?.hidden) return;
   if (event.target.closest?.(".mobile-nav-panel, .mobile-nav-toggle")) return;
   setMobileNavOpen(false);
+});
+
+els.showExamples.addEventListener("change", () => {
+  setShowExamples(els.showExamples.checked);
+  renderAdventures();
 });
 
 els.locationInput.addEventListener("input", (event) => {

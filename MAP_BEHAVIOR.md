@@ -2,6 +2,10 @@
 
 Vibe Quest keeps every listing individually discoverable, including several listings at one venue or several pins that visually collide at the current zoom.
 
+## Example listings
+
+**Show examples** starts on and remembers the visitor’s choice in this browser. Turning it off hides examples from map pins, results and Roll the Dice without moving the map or clearing other filters. Saved examples and shared links still open with the example label. Choosing **Show examples on map** from an example’s details turns the switch back on.
+
 ## Pin placement rules
 
 1. A listing with no nearby collision stays on its exact public map coordinate.

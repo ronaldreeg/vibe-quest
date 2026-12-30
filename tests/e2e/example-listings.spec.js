@@ -1,5 +1,23 @@
 const { test, expect } = require("@playwright/test");
 
+test("a shared example opens without changing a visitor’s hidden examples setting", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const toggle = page.getByRole("switch", { name: "Show examples" });
+  await toggle.uncheck();
+  await expect(page.locator("#adventureGrid .empty-state")).toContainText("No community listings");
+  await expect(page.locator("#realMap .leaflet-marker-icon")).toHaveCount(0);
+
+  await page.goto("/?activity=savannah-laundromat-chess", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#detailModal h2")).toHaveText("Checkmate at the Laundromat");
+  await expect(page.locator("#detailModal .example-listing-note")).toContainText("Example listing");
+  await expect(page.locator("#adventureGrid .example-badge")).toHaveCount(0);
+  await page.getByRole("button", { name: "Show examples on map" }).click();
+  await expect(toggle).toBeChecked();
+  await expect(page.locator('#adventureGrid .adventure-card[data-id="savannah-laundromat-chess"] .example-badge')).toBeVisible();
+});
+
 test("rural examples stay labeled and shareable when scouting different towns", async ({ page }) => {
   await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
   await page.goto("/", { waitUntil: "domcontentloaded" });

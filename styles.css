@@ -1064,6 +1064,55 @@ textarea:focus {
   outline-offset: 3px;
 }
 
+.example-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: var(--gap-xs);
+  cursor: pointer;
+}
+
+.example-toggle input {
+  appearance: none;
+  display: grid;
+  width: 40px;
+  min-height: 22px;
+  padding: 3px;
+  margin: 0;
+  border: 1px solid var(--muted);
+  color: var(--brand-cream);
+  cursor: pointer;
+}
+
+.example-toggle input::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+}
+
+.example-toggle input:checked {
+  border-color: var(--brand-yellow);
+  background: var(--brand-yellow);
+  color: var(--brand-charcoal);
+}
+
+.example-toggle input:checked::before {
+  justify-self: end;
+}
+
+.example-toggle input:focus-visible {
+  outline: 2px solid var(--brand-cream);
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .example-toggle input {
+    appearance: auto;
+  }
+}
+
 .filter-groups,
 .filter-group {
   display: grid;
