@@ -48,6 +48,8 @@ const MAX_UPLOAD_BYTES = MAX_UPLOAD_MEGABYTES * 1024 * 1024;
 const MAX_STORED_PHOTO_BYTES = 1400000;
 
 const DEMO_SCHEDULES = {
+  "tulsa-bowling-club": { listingMode: "one-time", dayOffset: 2, startTime: "18:30" },
+  "athens-library-puzzle": { listingMode: "one-time", dayOffset: 1, startTime: "15:00" },
   "sunset-paddle": { listingMode: "one-time", dayOffset: 0, startTime: "18:30" },
   "secret-supper": { listingMode: "one-time", dayOffset: 1, startTime: "19:00" },
   "neon-sketch": { listingMode: "one-time", dayOffset: 2, startTime: "17:30" },
@@ -358,14 +360,20 @@ const CITY_CENTERS = {
   "junction, tx": [30.4906, -99.7725],
   marfa: [30.3095, -104.0206],
   "marfa, tx": [30.3095, -104.0206],
+  athens: [33.958, -83.377],
+  "athens, ga": [33.958, -83.377],
   "baltimore, md": [39.3, -76.6105],
   "bandera, tx": [29.7251, -99.0743],
+  boise: [43.616, -116.202],
+  "boise, id": [43.616, -116.202],
   "cape elizabeth, me": [43.59, -70.23],
   "cedar key, fl": [29.1503, -83.0374],
   chicago: [41.837, -87.6849],
   "chicago, il": [41.837, -87.6849],
   "clarksdale, ms": [34.1938, -90.5686],
   "colorado springs, co": [38.8673, -104.761],
+  "des moines": [41.586, -93.625],
+  "des moines, ia": [41.586, -93.625],
   "detroit, mi": [42.383, -83.1022],
   "forks, wa": [47.9528, -124.3903],
   "goodland, ks": [39.3485, -101.7138],
@@ -391,6 +399,8 @@ const CITY_CENTERS = {
   "portland, or": [45.537, -122.65],
   queens: [40.7282, -73.7949],
   "queens, ny": [40.7282, -73.7949],
+  richmond: [37.541, -77.436],
+  "richmond, va": [37.541, -77.436],
   "san fran": [37.7749, -122.4194],
   "san francisco": [37.7749, -122.4194],
   "san francisco, ca": [37.7749, -122.4194],
@@ -402,7 +412,9 @@ const CITY_CENTERS = {
   "tacoma, wa": [47.2522, -122.4598],
   "tonopah, nv": [38.0822, -117.2246],
   "tucson, az": [32.153, -110.8708],
-  "tucumcari, nm": [35.1703, -103.705]
+  "tucumcari, nm": [35.1703, -103.705],
+  tulsa: [36.154, -95.993],
+  "tulsa, ok": [36.154, -95.993]
 };
 
 const DEFAULT_MAP_CENTER = [39.8283, -98.5795];
@@ -1541,6 +1553,105 @@ const DEFAULT_ADVENTURES = [
     photo: "https://images.unsplash.com/photo-1752649935693-d73c1e8800a1?auto=format&fit=crop&w=960&q=78",
     host: "Lower Town Still Life Society",
     description: "Four painters, four open studios, one odd object borrowed from a neighbor. Follow the hand-drawn map to see what each painter did with it. Stop by Wednesdays from 3 to 6 and nominate next week’s object. The rubber chicken has already had its turn.",
+    links: []
+  },
+  {
+    id: "boise-birding",
+    title: "Let’s go birding!",
+    city: "Boise, ID",
+    area: "Kathryn Albertson Park, Boise",
+    type: "Outdoors",
+    vibes: ["Wholesome", "Curious", "Chill"],
+    iconKey: "bird",
+    price: "Free",
+    lat: 43.616,
+    lng: -116.228,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 6,
+    recurringTime: "08:00",
+    // Thomas — https://unsplash.com/photos/1dqWs42aEVU
+    photo: "https://images.unsplash.com/photo-1780672456788-45d7b5b7ef91?auto=format&fit=crop&w=960&q=78",
+    host: "Nina",
+    description: "I’m new to birding. Want to walk around the ponds with me? I’ve got spare binoculars!",
+    links: []
+  },
+  {
+    id: "tulsa-bowling-club",
+    title: "Anyone want to start a bowling club?",
+    city: "Tulsa, OK",
+    area: "Midtown Tulsa",
+    type: "Groups",
+    vibes: ["Wholesome", "Club", "Game On"],
+    iconKey: "trophy",
+    price: "Split the lane",
+    lat: 36.118,
+    lng: -95.91,
+    locationAccuracy: "approximate",
+    // Persnickety Prints — https://unsplash.com/photos/PpiSQO21htY
+    photo: "https://images.unsplash.com/photo-1551500357-f50395bb3f75?auto=format&fit=crop&w=960&q=78",
+    host: "Ben",
+    description: "So far it’s just me and my sister. Two games after work? We’ll split the lane. Shoes are extra.",
+    links: []
+  },
+  {
+    id: "richmond-walk-with-gus",
+    title: "A slow walk with Gus",
+    city: "Richmond, VA",
+    area: "Byrd Park, Richmond",
+    type: "Outdoors",
+    vibes: ["Wholesome", "Chill", "Healthy"],
+    iconKey: "skull",
+    price: "Free",
+    lat: 37.547,
+    lng: -77.478,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 3,
+    recurringTime: "16:30",
+    // Anton Borzenkov — https://unsplash.com/photos/VaupD41HWjI
+    photo: "https://images.unsplash.com/photo-1780255529086-126a862de7e1?auto=format&fit=crop&w=960&q=78",
+    host: "Jo",
+    description: "My dog Gus is 12 and stops at every tree. Come walk a lap with us, with or without a dog.",
+    links: []
+  },
+  {
+    id: "des-moines-catch",
+    title: "Want to play catch?",
+    city: "Des Moines, IA",
+    area: "Water Works Park, Des Moines",
+    type: "Outdoors",
+    vibes: ["Wholesome", "Game On", "Chill"],
+    iconKey: "baseball",
+    price: "Free",
+    lat: 41.565,
+    lng: -93.67,
+    locationAccuracy: "approximate",
+    listingMode: "recurring",
+    recurringDay: 0,
+    recurringTime: "10:00",
+    // Sharon Waldron — https://unsplash.com/photos/0GBqOCztlOk
+    photo: "https://images.unsplash.com/photo-1651002488585-1ed4a57f5d76?auto=format&fit=crop&w=960&q=78",
+    host: "Eli",
+    description: "I miss playing catch. Anyone up for half an hour on Sunday? I’ve got a ball and two gloves.",
+    links: []
+  },
+  {
+    id: "athens-library-puzzle",
+    title: "Help me finish this puzzle",
+    city: "Athens, GA",
+    area: "Baxter Street, Athens",
+    type: "Groups",
+    vibes: ["Wholesome", "Chill", "Curious"],
+    iconKey: "puzzle",
+    price: "Free",
+    lat: 33.944,
+    lng: -83.403,
+    locationAccuracy: "approximate",
+    // Katt Yukawa — https://unsplash.com/photos/7wRnNHHGe9E
+    photo: "https://images.unsplash.com/photo-1595110045856-a6addbdbcd8b?auto=format&fit=crop&w=960&q=78",
+    host: "Ruth",
+    description: "The lighthouse is done. Just 300 pieces of blue sky left. Come sit with me at the library!",
     links: []
   }
 ];
@@ -3643,10 +3754,10 @@ function renderMap(markerAdventures, visibleAdventures = markerAdventures) {
     if (state.locationSource === "geolocation" && !state.location) {
       map.setView(state.mapCenter, DISCOVERY_AREA_ZOOM, { animate: false });
     } else if (fitPoints.length > 1) {
-      // Leave both coasts room for nearby pins to spread out on narrow phones.
-      const sidePadding = map.getSize().x < 340 ? 38 : compactMapQuery.matches ? 20 : 34;
+      // Give the dense East Coast pins a little more room to spread out on phones.
       map.fitBounds(fitPoints.map((item) => [item.lat, item.lng]), {
-        padding: [sidePadding, 34],
+        paddingTopLeft: [34, 34],
+        paddingBottomRight: [compactMapQuery.matches ? 40 : 34, 34],
         maxZoom: DISCOVERY_AREA_ZOOM,
         animate: false
       });

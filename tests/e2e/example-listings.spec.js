@@ -72,30 +72,46 @@ test("city walks and weekly studio tours appear under Tours & Culture and respec
   for (const id of ids) await expect(card(id)).toHaveCount(0);
 });
 
-test("the national overview keeps example pins separate and labeled on phones", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 844 });
+test("Wholesome includes neighborhood meetups and Free excludes shared bowling costs", async ({ page }) => {
   await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator('#adventureGrid [data-id="medora-ping-pong"]').first()).toBeVisible();
-  await expect.poll(() => page.evaluate(() => state.mapBrowseActive)).toBe(true);
-
-  const result = await page.evaluate(() => {
-    const pins = mapMarkers.filter(marker => EXAMPLE_ADVENTURES.some(a => a.id === marker.vvAdventureId));
-    const frame = map.getContainer().getBoundingClientRect();
-    const boxes = pins.map(marker => marker.getElement().getBoundingClientRect());
-    const overlaps = boxes.some((a, index) => boxes.slice(index + 1).some(b =>
-      a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
-    ));
-    return {
-      overlaps,
-      allPresent: pins.length === EXAMPLE_ADVENTURES.length,
-      labeled: pins.every(pin => pin.getTooltip().getContent().includes("Example")),
-      tappable: boxes.every(box => box.width >= 24 && box.height >= 24),
-      placed: boxes.every(box => box.left >= frame.left && box.right <= frame.right &&
-        box.top >= frame.top && box.bottom <= frame.bottom)
-    };
-  });
-  expect(result).toEqual({
-    overlaps: false, allPresent: true, labeled: true, tappable: true, placed: true
-  });
+  await page.locator('[data-vibe-filter="Wholesome"]').click();
+  const card = id => page.locator(`#adventureGrid .adventure-card[data-id="${id}"]`);
+  const free = ["boise-birding", "richmond-walk-with-gus", "des-moines-catch", "athens-library-puzzle"];
+  const bowling = card("tulsa-bowling-club");
+  await expect(bowling.locator(".example-badge")).toBeVisible();
+  await expect(bowling).toContainText("Split the lane");
+  await page.locator('[data-type-filter="Free"]').click();
+  await expect(bowling).toHaveCount(0);
+  for (const id of free) await expect(card(id).locator(".example-badge")).toBeVisible();
 });
+
+for (const width of [320, 375]) {
+  test(`the national overview keeps example pins separate and labeled at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('#adventureGrid [data-id="medora-ping-pong"]').first()).toBeVisible();
+    await expect.poll(() => page.evaluate(() => state.mapBrowseActive)).toBe(true);
+
+    const result = await page.evaluate(() => {
+      const pins = mapMarkers.filter(marker => EXAMPLE_ADVENTURES.some(a => a.id === marker.vvAdventureId));
+      const frame = map.getContainer().getBoundingClientRect();
+      const boxes = pins.map(marker => marker.getElement().getBoundingClientRect());
+      const overlaps = boxes.some((a, index) => boxes.slice(index + 1).some(b =>
+        a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+      ));
+      return {
+        overlaps,
+        allPresent: pins.length === EXAMPLE_ADVENTURES.length,
+        labeled: pins.every(pin => pin.getTooltip().getContent().includes("Example")),
+        tappable: boxes.every(box => box.width >= 24 && box.height >= 24),
+        placed: boxes.every(box => box.left >= frame.left && box.right <= frame.right &&
+          box.top >= frame.top && box.bottom <= frame.bottom)
+      };
+    });
+    expect(result).toEqual({
+      overlaps: false, allPresent: true, labeled: true, tappable: true, placed: true
+    });
+  });
+}
