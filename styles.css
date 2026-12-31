@@ -588,7 +588,8 @@ textarea:focus {
   content: "";
 }
 
-.map-filter-step {
+.map-filter-step,
+.map-filter-step-right {
   display: none;
 }
 
@@ -1180,26 +1181,46 @@ textarea:focus {
   .workspace {
     --map-step-height: 124px;
     --map-step-left: calc(var(--filter-intro-width) + var(--gap-xs));
+    --map-step-right: clamp(92px, 8.2vw, 140px);
+    --map-stripe-colors: var(--brand-red-orange) 25%, var(--brand-orange) 25% 50%,
+      var(--brand-gold) 50% 75%, var(--brand-yellow) 75%;
   }
 
   .map-hero::after {
     width: calc(var(--map-step-left) + var(--map-stripe));
   }
 
-  .map-filter-step {
+  .map-filter-step,
+  .map-filter-step-right {
     position: absolute;
-    inset: auto 0 0 var(--map-step-left);
     display: block;
+    right: 0;
+  }
+
+  .map-filter-step {
+    bottom: 0;
+    left: var(--map-step-left);
     height: var(--map-step-height);
     background:
-      linear-gradient(to left, var(--brand-red-orange) 25%, var(--brand-orange) 25% 50%,
-        var(--brand-gold) 50% 75%, var(--brand-yellow) 75%) left / var(--map-stripe) 100% no-repeat,
-      url("./assets/brand/retro-accent.svg?v=20260921-v2") top / 100% var(--map-stripe) no-repeat,
+      linear-gradient(to left, var(--map-stripe-colors)) left / var(--map-stripe) 100% no-repeat,
+      linear-gradient(to bottom, var(--map-stripe-colors)) top / 100% var(--map-stripe) no-repeat,
+      var(--brand-charcoal);
+  }
+
+  /* Overlap the lower band by one stripe so the two risers are the same height. */
+  .map-filter-step-right {
+    bottom: calc(var(--map-step-height) - var(--map-stripe));
+    width: var(--map-step-right);
+    height: calc(var(--map-step-height) + var(--map-stripe));
+    background:
+      linear-gradient(to top, var(--map-stripe-colors)) top / 100% var(--map-stripe) no-repeat,
+      linear-gradient(to right, var(--map-stripe-colors)) left / var(--map-stripe) 100% no-repeat,
       var(--brand-charcoal);
   }
 
   #realMap .leaflet-bottom.leaflet-right {
     bottom: var(--map-step-height);
+    right: var(--map-step-right);
   }
 
   .filter-groups {

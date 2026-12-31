@@ -72,35 +72,43 @@ test("the examples switch and dice align with When on desktop and fit on narrow 
   }
 });
 
-test("desktop filters share the map edge without covering pins or counting the hidden corner", async ({ page }) => {
+test("desktop filters share the map edge without covering pins or counting either hidden corner", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => state.mapBrowseActive && !suppressMapViewportSync);
 
   const step = page.locator(".map-filter-step");
+  const rightStep = page.locator(".map-filter-step-right");
   await expect(step).toBeVisible();
+  await expect(rightStep).toBeVisible();
   const layout = await page.evaluate(() => {
     const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const board = rect("#realMap");
     const edge = rect(".map-filter-step");
+    const right = rect(".map-filter-step-right");
     const filters = rect("#vibeFilters");
-    const inResults = (x, y) => matchesDiscoveryArea(map.containerPointToLatLng([x, y]));
-    const { offsetLeft: x, offsetTop: y } = els.mapFilterStep;
+    const clear = box => [edge, right].every(corner =>
+      box.right <= corner.left + 1 || box.bottom <= corner.top + 1
+    );
+    const inResults = (x, y) => matchesDiscoveryArea(map.containerPointToLatLng([x - board.left, y - board.top]));
     return {
       raised: filters.top < edge.bottom && filters.left > edge.left,
-      controlsClear: rect("#realMap .leaflet-control-attribution").bottom <= edge.top + 1,
-      pinsClear: mapMarkers.length > 0 && mapMarkers.every(marker => {
-        const pin = marker.getElement().getBoundingClientRect();
-        return pin.right <= edge.left || pin.bottom <= edge.top;
-      }),
-      left: inResults(x - 40, y + 40),
-      above: inResults(x + 40, y - 40),
-      covered: inResults(x + 40, y + 40)
+      rightConnected: right.left > edge.left && right.top < edge.top && right.bottom >= edge.top &&
+        Math.abs(right.right - board.right) <= 1,
+      controlsClear: clear(rect("#realMap .leaflet-control-attribution")) && clear(rect("#realMap .leaflet-control-zoom")),
+      pinsClear: mapMarkers.length > 0 && mapMarkers.every(marker => clear(marker.getElement().getBoundingClientRect())),
+      corners: [edge, right].map(({ left, top }) => ({
+        left: inResults(left - 40, top + 40),
+        above: inResults(left + 40, top - 40),
+        covered: inResults(left + 40, top + 40)
+      }))
     };
   });
-  expect(layout).toEqual({
-    raised: true, controlsClear: true, pinsClear: true, left: true, above: true, covered: false
-  });
+  expect(layout).toMatchObject({ raised: true, rightConnected: true, controlsClear: true, pinsClear: true });
+  for (const corner of layout.corners) {
+    expect(corner).toEqual({ left: true, above: true, covered: false });
+  }
 
   const pinCount = await page.locator("#realMap .vv-marker-shell").count();
   await page.locator('[data-vibe-filter="Wholesome"]').click();
@@ -108,7 +116,8 @@ test("desktop filters share the map edge without covering pins or counting the h
   expect(await page.locator("#realMap .vv-marker-shell").count()).toBeLessThan(pinCount);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(step).toBeHidden();
-  await expect.poll(() => page.evaluate(() => state.mapBounds.step)).toBeNull();
+  await expect(rightStep).toBeHidden();
+  await expect.poll(() => page.evaluate(() => state.mapBounds)).toMatchObject({ step: null, rightStep: null });
 });
 
 test("a desktop city search submitted during zoom still moves to that city", async ({ page }) => {

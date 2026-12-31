@@ -1754,6 +1754,7 @@ const els = {
   savedGrid: document.querySelector("#savedGrid"),
   realMap: document.querySelector("#realMap"),
   mapFilterStep: document.querySelector(".map-filter-step"),
+  mapFilterStepRight: document.querySelector(".map-filter-step-right"),
   mapInteractionButton: document.querySelector(".map-interaction-button"),
   mapInteractionLabel: document.querySelector("[data-map-interaction-label]"),
   legendCount: document.querySelector("#legendCount"),
@@ -2556,6 +2557,7 @@ function isWithinMapBounds(adventure, bounds) {
   const longitude = Number(adventure.lng);
   if (!bounds || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return false;
   if (bounds.step && latitude <= bounds.step.lat && longitude >= bounds.step.lng) return false;
+  if (bounds.rightStep && latitude <= bounds.rightStep.lat && longitude >= bounds.rightStep.lng) return false;
   const withinLongitude = bounds.west <= bounds.east
     ? longitude >= bounds.west && longitude <= bounds.east
     : longitude >= bounds.west || longitude <= bounds.east;
@@ -3010,10 +3012,11 @@ function visibleMapBounds() {
   if (!map) return null;
   const bounds = map.getBounds();
   if (!bounds?.isValid()) return null;
-  // Keep the full rectangle for fetching, but exclude the corner under the filters from results.
-  const step = els.mapFilterStep;
+  // Fetch the full rectangle, but omit both covered corners from local results.
+  const corner = step => step.offsetHeight ? map.containerPointToLatLng([step.offsetLeft, step.offsetTop]) : null;
   return {
-    step: step.offsetHeight ? map.containerPointToLatLng([step.offsetLeft, step.offsetTop]) : null,
+    step: corner(els.mapFilterStep),
+    rightStep: corner(els.mapFilterStepRight),
     south: bounds.getSouth(),
     west: bounds.getWest(),
     north: bounds.getNorth(),
@@ -3077,7 +3080,9 @@ async function loadRemoteActivitiesForMap(bounds) {
 
 function mapBoundsMatch(first, second) {
   if (!first || !second) return false;
-  if (first.step?.lat !== second.step?.lat || first.step?.lng !== second.step?.lng) return false;
+  for (const key of ["step", "rightStep"]) {
+    if (first[key]?.lat !== second[key]?.lat || first[key]?.lng !== second[key]?.lng) return false;
+  }
   return ["south", "west", "north", "east"]
     .every((edge) => Math.abs(first[edge] - second[edge]) < 0.000001);
 }
@@ -3698,9 +3703,11 @@ function positionMapTooltip(tooltip) {
     tooltip.update();
   }
   const bounds = element.getBoundingClientRect();
+  const corner = els.mapFilterStepRight.getBoundingClientRect();
+  const rightEdge = corner.width && bounds.bottom > corner.top ? corner.left : mapBounds.right;
   const shift = bounds.left < mapBounds.left + 8
     ? mapBounds.left + 8 - bounds.left
-    : Math.min(0, mapBounds.right - 8 - bounds.right);
+    : Math.min(0, rightEdge - 8 - bounds.right);
   element.style.marginLeft = `${shift}px`;
   element.style.setProperty("--vv-tooltip-shift", `${shift}px`);
 }
@@ -3766,7 +3773,10 @@ function renderMap(markerAdventures, visibleAdventures = markerAdventures) {
       // Give the dense East Coast pins a little more room to spread out on phones.
       map.fitBounds(fitPoints.map((item) => [item.lat, item.lng]), {
         paddingTopLeft: [34, 34],
-        paddingBottomRight: [compactMapQuery.matches ? 40 : 34, 34 + els.mapFilterStep.offsetHeight],
+        paddingBottomRight: [
+          compactMapQuery.matches ? 40 : 34 + els.mapFilterStepRight.offsetWidth,
+          34 + els.mapFilterStep.offsetHeight
+        ],
         maxZoom: DISCOVERY_AREA_ZOOM,
         animate: false
       });
