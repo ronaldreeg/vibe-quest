@@ -1753,6 +1753,7 @@ const els = {
   adventureGrid: document.querySelector("#adventureGrid"),
   savedGrid: document.querySelector("#savedGrid"),
   realMap: document.querySelector("#realMap"),
+  mapFilterStep: document.querySelector(".map-filter-step"),
   mapInteractionButton: document.querySelector(".map-interaction-button"),
   mapInteractionLabel: document.querySelector("[data-map-interaction-label]"),
   legendCount: document.querySelector("#legendCount"),
@@ -2554,6 +2555,7 @@ function isWithinMapBounds(adventure, bounds) {
   const latitude = Number(adventure.lat);
   const longitude = Number(adventure.lng);
   if (!bounds || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return false;
+  if (bounds.step && latitude <= bounds.step.lat && longitude >= bounds.step.lng) return false;
   const withinLongitude = bounds.west <= bounds.east
     ? longitude >= bounds.west && longitude <= bounds.east
     : longitude >= bounds.west || longitude <= bounds.east;
@@ -2959,6 +2961,7 @@ const MAP_COMPACT_PIN_ZOOM = 4;
 let mapPinchDelta = 0;
 let mapPinchResetTimer;
 let mapViewportRenderTimer;
+let mapZoomInProgress = false;
 let suppressMapViewportSync = false;
 let latestLocationSearchRequest = 0;
 const geocodeCache = new Map();
@@ -3007,7 +3010,10 @@ function visibleMapBounds() {
   if (!map) return null;
   const bounds = map.getBounds();
   if (!bounds?.isValid()) return null;
+  // Keep the full rectangle for fetching, but exclude the corner under the filters from results.
+  const step = els.mapFilterStep;
   return {
+    step: step.offsetHeight ? map.containerPointToLatLng([step.offsetLeft, step.offsetTop]) : null,
     south: bounds.getSouth(),
     west: bounds.getWest(),
     north: bounds.getNorth(),
@@ -3071,6 +3077,7 @@ async function loadRemoteActivitiesForMap(bounds) {
 
 function mapBoundsMatch(first, second) {
   if (!first || !second) return false;
+  if (first.step?.lat !== second.step?.lat || first.step?.lng !== second.step?.lng) return false;
   return ["south", "west", "north", "east"]
     .every((edge) => Math.abs(first[edge] - second[edge]) < 0.000001);
 }
@@ -3508,6 +3515,8 @@ function initMap() {
   }).setView(state.mapCenter, 13);
   L.control.zoom({ position: "bottomright" }).addTo(map);
   addPrimaryBasemap();
+  map.on("zoomstart", () => { mapZoomInProgress = true; });
+  map.on("zoomend", () => { mapZoomInProgress = false; });
   map.on("moveend zoomend dragend", scheduleMapViewportSync);
   updateMapInteractionMode(false);
   setTimeout(() => map.invalidateSize(), 50);
@@ -3757,7 +3766,7 @@ function renderMap(markerAdventures, visibleAdventures = markerAdventures) {
       // Give the dense East Coast pins a little more room to spread out on phones.
       map.fitBounds(fitPoints.map((item) => [item.lat, item.lng]), {
         paddingTopLeft: [34, 34],
-        paddingBottomRight: [compactMapQuery.matches ? 40 : 34, 34],
+        paddingBottomRight: [compactMapQuery.matches ? 40 : 34, 34 + els.mapFilterStep.offsetHeight],
         maxZoom: DISCOVERY_AREA_ZOOM,
         animate: false
       });
@@ -4846,6 +4855,10 @@ async function geocodeLocation(location) {
 async function applyFilters() {
   const requestId = ++latestLocationSearchRequest;
   const nextCenter = await geocodeLocation(state.location);
+  // Leaflet ignores a new view while the desktop zoom animation is running.
+  if (mapZoomInProgress && !compactMapQuery.matches) {
+    await new Promise(resolve => map.once("zoomend", resolve));
+  }
   if (requestId !== latestLocationSearchRequest) return;
   state.locationSource = state.location ? "manual" : "";
   state.locationStatus = state.location ? "ready" : "idle";

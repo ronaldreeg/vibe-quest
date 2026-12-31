@@ -72,6 +72,62 @@ test("the examples switch and dice align with When on desktop and fit on narrow 
   }
 });
 
+test("desktop filters share the map edge without covering pins or counting the hidden corner", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => state.mapBrowseActive && !suppressMapViewportSync);
+
+  const step = page.locator(".map-filter-step");
+  await expect(step).toBeVisible();
+  const layout = await page.evaluate(() => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const edge = rect(".map-filter-step");
+    const filters = rect("#vibeFilters");
+    const inResults = (x, y) => matchesDiscoveryArea(map.containerPointToLatLng([x, y]));
+    const { offsetLeft: x, offsetTop: y } = els.mapFilterStep;
+    return {
+      raised: filters.top < edge.bottom && filters.left > edge.left,
+      controlsClear: rect("#realMap .leaflet-control-attribution").bottom <= edge.top + 1,
+      pinsClear: mapMarkers.length > 0 && mapMarkers.every(marker => {
+        const pin = marker.getElement().getBoundingClientRect();
+        return pin.right <= edge.left || pin.bottom <= edge.top;
+      }),
+      left: inResults(x - 40, y + 40),
+      above: inResults(x + 40, y - 40),
+      covered: inResults(x + 40, y + 40)
+    };
+  });
+  expect(layout).toEqual({
+    raised: true, controlsClear: true, pinsClear: true, left: true, above: true, covered: false
+  });
+
+  const pinCount = await page.locator("#realMap .vv-marker-shell").count();
+  await page.locator('[data-vibe-filter="Wholesome"]').click();
+  await expect(page.locator("#realMap .vv-marker-shell").first()).toBeVisible();
+  expect(await page.locator("#realMap .vv-marker-shell").count()).toBeLessThan(pinCount);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(step).toBeHidden();
+  await expect.poll(() => page.evaluate(() => state.mapBounds.step)).toBeNull();
+});
+
+test("a desktop city search submitted during zoom still moves to that city", async ({ page }) => {
+  await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => state.mapBrowseActive && !suppressMapViewportSync);
+  await page.locator("#locationInput").fill("Austin, TX");
+  await page.evaluate(() => {
+    map.once("zoomstart", () => {
+      document.querySelector("#locationInput").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    });
+    map.zoomIn();
+  });
+  await expect.poll(() => page.evaluate(() =>
+    state.mapBrowseActive && map.getZoom() === DISCOVERY_AREA_ZOOM && map.getBounds().contains(CITY_CENTERS.austin)
+  )).toBe(true);
+  await expect(page.locator('#adventureGrid .adventure-card[data-id="east-austin-poster-crawl"]')).toBeVisible();
+});
+
 test("Vibe and Type start collapsed on phones and keep selections when folded", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/supabase-client.js**", route => route.fulfill({ body: "" }));
