@@ -1754,7 +1754,7 @@ const els = {
   savedGrid: document.querySelector("#savedGrid"),
   realMap: document.querySelector("#realMap"),
   mapFilterStep: document.querySelector(".map-filter-step"),
-  mapFilterStepRight: document.querySelector(".map-filter-step-right"),
+  mapFilterStepLeft: document.querySelector(".map-filter-step-left"),
   mapInteractionButton: document.querySelector(".map-interaction-button"),
   mapInteractionLabel: document.querySelector("[data-map-interaction-label]"),
   legendCount: document.querySelector("#legendCount"),
@@ -2556,8 +2556,8 @@ function isWithinMapBounds(adventure, bounds) {
   const latitude = Number(adventure.lat);
   const longitude = Number(adventure.lng);
   if (!bounds || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return false;
-  if (bounds.step && latitude <= bounds.step.lat && longitude >= bounds.step.lng) return false;
-  if (bounds.rightStep && latitude <= bounds.rightStep.lat && longitude >= bounds.rightStep.lng) return false;
+  const { step } = bounds;
+  if (step && longitude <= step.east && latitude <= (longitude < step.west ? step.leftTop : step.top)) return false;
   const withinLongitude = bounds.west <= bounds.east
     ? longitude >= bounds.west && longitude <= bounds.east
     : longitude >= bounds.west || longitude <= bounds.east;
@@ -3008,15 +3008,25 @@ function prepareMapFocus(center = state.mapCenter) {
   state.mapNeedsFit = true;
 }
 
+function visibleMapCenterPoint(view) {
+  const size = view.getSize();
+  return L.point(size.x / 2, (size.y - els.mapFilterStep.offsetHeight) / 2);
+}
+
 function visibleMapBounds() {
   if (!map) return null;
   const bounds = map.getBounds();
   if (!bounds?.isValid()) return null;
-  // Fetch the full rectangle, but omit both covered corners from local results.
-  const corner = step => step.offsetHeight ? map.containerPointToLatLng([step.offsetLeft, step.offsetTop]) : null;
+  // The right-hand strip stays visible down to the bottom of the map.
+  const panel = els.mapFilterStep;
+  const step = panel.offsetHeight ? {
+    top: map.containerPointToLatLng([0, panel.offsetTop]).lat,
+    leftTop: map.containerPointToLatLng([0, els.mapFilterStepLeft.offsetTop]).lat,
+    west: map.containerPointToLatLng([panel.offsetLeft, 0]).lng,
+    east: map.containerPointToLatLng([panel.offsetLeft + panel.offsetWidth, 0]).lng
+  } : null;
   return {
-    step: corner(els.mapFilterStep),
-    rightStep: corner(els.mapFilterStepRight),
+    step,
     south: bounds.getSouth(),
     west: bounds.getWest(),
     north: bounds.getNorth(),
@@ -3080,9 +3090,7 @@ async function loadRemoteActivitiesForMap(bounds) {
 
 function mapBoundsMatch(first, second) {
   if (!first || !second) return false;
-  for (const key of ["step", "rightStep"]) {
-    if (first[key]?.lat !== second[key]?.lat || first[key]?.lng !== second[key]?.lng) return false;
-  }
+  if (["top", "leftTop", "west", "east"].some(key => first.step?.[key] !== second.step?.[key])) return false;
   return ["south", "west", "north", "east"]
     .every((edge) => Math.abs(first[edge] - second[edge]) < 0.000001);
 }
@@ -3093,7 +3101,7 @@ function syncResultsToMapViewport({ force = false } = {}) {
   if (!nextBounds) return;
   if (!force && state.mapBrowseActive && mapBoundsMatch(state.mapBounds, nextBounds)) return;
 
-  const center = map.getCenter();
+  const center = nextBounds.step ? map.containerPointToLatLng(visibleMapCenterPoint(map)) : map.getCenter();
   state.mapBounds = nextBounds;
   state.mapBrowseActive = true;
   state.locationSource = "map";
@@ -3510,7 +3518,15 @@ function initMap() {
     els.realMap.innerHTML = `<div class="map-fallback">Map tiles are loading. Listings still work below.</div>`;
     return false;
   }
-  map = L.map(els.realMap, {
+  // Keep button and keyboard zoom anchored in the full-width part of this map.
+  class DiscoveryMap extends L.Map {
+    setZoom(zoom, options) {
+      if (!els.mapFilterStep.offsetHeight || this.getZoom() == null) return super.setZoom(zoom, options);
+      const level = Math.max(this.getMinZoom(), Math.min(this.getMaxZoom(), zoom));
+      return this.setZoomAround(visibleMapCenterPoint(this), level, options);
+    }
+  }
+  map = new DiscoveryMap(els.realMap, {
     zoomControl: false,
     zoomSnap: 0.25,
     scrollWheelZoom: false,
@@ -3702,9 +3718,22 @@ function positionMapTooltip(tooltip) {
     tooltip.options.offset = L.point(0, 12);
     tooltip.update();
   }
-  const bounds = element.getBoundingClientRect();
-  const corner = els.mapFilterStepRight.getBoundingClientRect();
-  const rightEdge = corner.width && bounds.bottom > corner.top ? corner.left : mapBounds.right;
+  let bounds = element.getBoundingClientRect();
+  const panel = els.mapFilterStep.getBoundingClientRect();
+  let rightEdge = mapBounds.right;
+  if (panel.width && bounds.bottom > panel.top) {
+    if (bounds.left < panel.left) {
+      rightEdge = panel.left;
+      element.style.maxWidth = `${Math.min(260, rightEdge - mapBounds.left - 16)}px`;
+      tooltip.update();
+      bounds = element.getBoundingClientRect();
+    } else {
+      // The strip fits a pin. Give its label room above the zoom buttons.
+      const controls = els.realMap.querySelector(".leaflet-control-zoom").getBoundingClientRect();
+      tooltip.options.offset = L.point(0, -12 - (bounds.bottom - controls.top + 8));
+      tooltip.update();
+    }
+  }
   const shift = bounds.left < mapBounds.left + 8
     ? mapBounds.left + 8 - bounds.left
     : Math.min(0, rightEdge - 8 - bounds.right);
@@ -3767,21 +3796,19 @@ function renderMap(markerAdventures, visibleAdventures = markerAdventures) {
     state.mapNeedsFit = false;
     suppressMapViewportSync = true;
     window.clearTimeout(mapViewportRenderTimer);
-    if (state.locationSource === "geolocation" && !state.location) {
-      map.setView(state.mapCenter, DISCOVERY_AREA_ZOOM, { animate: false });
-    } else if (fitPoints.length > 1) {
+    if (fitPoints.length > 1 && !(state.locationSource === "geolocation" && !state.location)) {
       // Give the dense East Coast pins a little more room to spread out on phones.
       map.fitBounds(fitPoints.map((item) => [item.lat, item.lng]), {
         paddingTopLeft: [34, 34],
         paddingBottomRight: [
-          compactMapQuery.matches ? 40 : 34 + els.mapFilterStepRight.offsetWidth,
+          compactMapQuery.matches ? 40 : 34,
           34 + els.mapFilterStep.offsetHeight
         ],
         maxZoom: DISCOVERY_AREA_ZOOM,
         animate: false
       });
     } else {
-      map.setView(state.mapCenter, DISCOVERY_AREA_ZOOM, { animate: false });
+      map.setView(mapFocusCenter(state.mapCenter, DISCOVERY_AREA_ZOOM), DISCOVERY_AREA_ZOOM, { animate: false });
     }
     window.setTimeout(() => {
       suppressMapViewportSync = false;
@@ -3789,6 +3816,12 @@ function renderMap(markerAdventures, visibleAdventures = markerAdventures) {
     }, 80);
   }
   setTimeout(() => map.invalidateSize(), 50);
+}
+
+// Keep a single destination centered above the inset rather than behind the filters.
+function mapFocusCenter(center, zoom) {
+  const inset = els.mapFilterStep.offsetHeight;
+  return inset ? map.unproject(map.project(center, zoom).add([0, inset / 2]), zoom) : center;
 }
 
 function showAdventureOnMap(id) {
@@ -3812,7 +3845,8 @@ function showAdventureOnMap(id) {
 
   setTimeout(() => {
     if (!map) return;
-    map.setView([adventure.lat, adventure.lng], adventure.locationAccuracy === "approximate" ? 12 : 16, { animate: true });
+    const zoom = adventure.locationAccuracy === "approximate" ? 12 : 16;
+    map.setView(mapFocusCenter([adventure.lat, adventure.lng], zoom), zoom, { animate: true });
     const marker = mapMarkers.find((item) => item.vvAdventureId === id);
     if (marker) marker.openPopup();
   }, 120);

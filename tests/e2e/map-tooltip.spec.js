@@ -11,12 +11,13 @@ test("map marker descriptions have room and stay inside the map at its edges", a
       const source = getAdventures().find((item) => Number.isFinite(item.lat) && Number.isFinite(item.lng));
       if (!source || !map) return false;
       const size = map.getSize();
-      const corner = els.mapFilterStepRight;
+      const panel = els.mapFilterStep;
       const point = {
         center: [size.x / 2, size.y / 2],
         left: [30, size.y / 2],
         right: [size.x - 30, size.y / 2],
-        step: [corner.offsetLeft - 50, corner.offsetTop + 70],
+        step: [panel.offsetLeft - 50, panel.offsetTop + 70],
+        strip: [size.x - 18, size.y - 36],
         top: [size.x / 2, 30]
       }[where];
       const coordinates = map.containerPointToLatLng(point);
@@ -32,7 +33,8 @@ test("map marker descriptions have room and stay inside the map at its edges", a
       const tooltipBox = element.getBoundingClientRect();
       return {
         text: element.textContent,
-        stepLeft: corner.getBoundingClientRect().left,
+        stepLeft: panel.getBoundingClientRect().left,
+        zoomTop: document.querySelector("#realMap .leaflet-control-zoom").getBoundingClientRect().top,
         map: { left: mapBox.left, right: mapBox.right, top: mapBox.top, bottom: mapBox.bottom },
         tooltip: { left: tooltipBox.left, right: tooltipBox.right, top: tooltipBox.top, bottom: tooltipBox.bottom, width: tooltipBox.width }
       };
@@ -42,9 +44,10 @@ test("map marker descriptions have room and stay inside the map at its edges", a
     expect(boxes.tooltip.left).toBeGreaterThanOrEqual(boxes.map.left - 1);
     expect(boxes.tooltip.right).toBeLessThanOrEqual(boxes.map.right + 1);
     if (position === "step") expect(boxes.tooltip.right).toBeLessThanOrEqual(boxes.stepLeft);
+    if (position === "strip") expect(boxes.tooltip.bottom).toBeLessThanOrEqual(boxes.zoomTop);
     expect(boxes.tooltip.top).toBeGreaterThanOrEqual(boxes.map.top - 1);
     expect(boxes.tooltip.bottom).toBeLessThanOrEqual(boxes.map.bottom + 1);
   }
 
-  for (const position of ["center", "left", "right", "step", "top"]) await placeMarker(position);
+  for (const position of ["center", "left", "right", "step", "strip", "top"]) await placeMarker(position);
 });

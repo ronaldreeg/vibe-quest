@@ -589,7 +589,7 @@ textarea:focus {
 }
 
 .map-filter-step,
-.map-filter-step-right {
+.map-filter-step-left {
   display: none;
 }
 
@@ -803,7 +803,7 @@ textarea:focus {
 }
 
 .hero-map {
-  min-height: clamp(560px, calc(100vh - 290px), 720px);
+  min-height: calc(clamp(560px, 100vh - 290px, 720px) + var(--map-extension, 0px));
   margin-bottom: 0;
   border: 0;
   border-radius: 0;
@@ -1176,51 +1176,64 @@ textarea:focus {
   gap: clamp(24px, 2.2vw, 38px);
 }
 
-/* Raise only the controls. The map stays draggable above the intro. */
+/* The same map continues down the right side of the inset filters. */
 @media (min-width: 901px) and (pointer: fine) {
   .workspace {
     --map-step-height: 124px;
     --map-step-left: calc(var(--filter-intro-width) + var(--gap-xs));
-    --map-step-right: clamp(92px, 8.2vw, 140px);
+    --map-reveal: clamp(32px, 2.35vw, 40px);
+    --map-extension: 220px;
+    --map-inset-height: calc(var(--map-step-height) + var(--map-extension));
     --map-stripe-colors: var(--brand-red-orange) 25%, var(--brand-orange) 25% 50%,
       var(--brand-gold) 50% 75%, var(--brand-yellow) 75%;
   }
 
+  .map-hero {
+    margin-bottom: calc(-1 * var(--map-extension));
+  }
+
   .map-hero::after {
-    width: calc(var(--map-step-left) + var(--map-stripe));
+    justify-self: end;
+    width: calc(var(--map-reveal) + var(--map-stripe));
+    background-image: linear-gradient(to bottom, var(--map-stripe-colors));
   }
 
   .map-filter-step,
-  .map-filter-step-right {
+  .map-filter-step-left {
     position: absolute;
     display: block;
-    right: 0;
+    bottom: 0;
   }
 
   .map-filter-step {
-    bottom: 0;
     left: var(--map-step-left);
-    height: var(--map-step-height);
+    right: var(--map-reveal);
+    height: var(--map-inset-height);
     background:
       linear-gradient(to left, var(--map-stripe-colors)) left / var(--map-stripe) 100% no-repeat,
+      linear-gradient(to right, var(--map-stripe-colors)) right / var(--map-stripe) 100% no-repeat,
       linear-gradient(to bottom, var(--map-stripe-colors)) top / 100% var(--map-stripe) no-repeat,
       var(--brand-charcoal);
   }
 
-  /* Overlap the lower band by one stripe so the two risers are the same height. */
-  .map-filter-step-right {
-    bottom: calc(var(--map-step-height) - var(--map-stripe));
-    width: var(--map-step-right);
-    height: calc(var(--map-step-height) + var(--map-stripe));
+  .map-filter-step-left {
+    left: 0;
+    width: calc(var(--map-step-left) + var(--map-stripe));
+    height: var(--map-extension);
     background:
-      linear-gradient(to top, var(--map-stripe-colors)) top / 100% var(--map-stripe) no-repeat,
-      linear-gradient(to right, var(--map-stripe-colors)) left / var(--map-stripe) 100% no-repeat,
+      linear-gradient(to bottom, var(--map-stripe-colors)) top / 100% var(--map-stripe) no-repeat,
       var(--brand-charcoal);
   }
 
   #realMap .leaflet-bottom.leaflet-right {
-    bottom: var(--map-step-height);
-    right: var(--map-step-right);
+    bottom: var(--map-inset-height);
+  }
+
+  .filter-bar {
+    position: relative;
+    margin-right: calc(var(--map-reveal) + var(--map-stripe));
+    padding-right: clamp(16px, 2vw, 34px);
+    background: transparent;
   }
 
   .filter-groups {
@@ -1228,8 +1241,34 @@ textarea:focus {
     top: calc(-1 * var(--map-step-height));
   }
 
+  /* Balance whole buttons across lines while retaining their keyboard order. */
+  .collapsible-filter .segmented {
+    display: block;
+    margin: -4px;
+    font-size: 0;
+    text-wrap: balance;
+  }
+
   .collapsible-filter .chip {
-    padding-inline: clamp(7px, 2cqw - 11px, 12px);
+    display: inline-block;
+    margin: 4px;
+    font-size: 1rem;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  #vibeFilters {
+    max-width: 76rem;
+  }
+
+  #vibeFilters .chip {
+    padding-inline: clamp(5px, 3.8cqw - 28.5px, 17px);
+  }
+
+  @container (max-width: 920px) {
+    #vibeFilters .chip {
+      margin-inline: 3px;
+    }
   }
 }
 
